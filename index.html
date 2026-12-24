@@ -55,6 +55,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #spells svg{width:28px;height:28px}
 #spells i{position:absolute;inset:auto 0 0;height:0;background:#0d3340bf}
 .scr{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;padding:calc(18px + var(--st)) max(18px,5vw) calc(18px + var(--sb))}
+#ver{margin:8px 0 0;font-size:14px;opacity:.85;user-select:text;-webkit-user-select:text}#ver button{height:44px;padding:0 16px;border-radius:14px;background:var(--cream);color:#0d3340;font:17px Jua,"IBM Plex Sans KR",sans-serif}#pubN{background:#8a5fc0;border-radius:14px;padding:10px 14px;user-select:text;-webkit-user-select:text}
 #home{justify-content:space-between;gap:20px;background:linear-gradient(#0d334000 45%,#0d3340e8 78%)}
 #home header{display:flex;justify-content:flex-end;min-height:36px}
 h1,h2{font-family:Jua,"IBM Plex Sans KR",sans-serif;font-weight:400;margin:0;line-height:1.05}
@@ -158,6 +159,7 @@ em{font-family:Dokdo,Jua,"IBM Plex Sans KR",sans-serif;font-style:normal;font-we
       <button id="goW" class="wd"><b>마법사 꾸미기</b><span>모자, 머리, 옷, 지팡이를 골라요</span></button>
     </div>
     <p id="note"></p>
+    <p id="ver"></p>
   </div>
 </div>
 
@@ -167,7 +169,7 @@ em{font-family:Dokdo,Jua,"IBM Plex Sans KR",sans-serif;font-style:normal;font-we
 <div id="wiz" class="scr" hidden><div class="hd"><h2>마법사 꾸미기</h2><button class="btn" id="wzX">완료</button></div>
 <div id="wzN"></div><div id="wzP"><button class="btn sub" id="wzR">아무거나 골라 주기</button><div id="wzL"></div></div></div>
 <div id="lobby" class="scr" hidden><div class="hd"><h2>대전 대기실</h2><button class="btn" id="lbX">나가기</button></div>
-<div id="lbIn"><p>목소리로 주문을 외쳐 상대 마법사의 체력을 먼저 없애면 이겨요.</p>
+<div id="lbIn"><p id="pubN" hidden></p><p>목소리로 주문을 외쳐 상대 마법사의 체력을 먼저 없애면 이겨요.</p>
 <label class="fld">내 이름<input id="nick" maxlength="10" autocomplete="off"></label>
 <div class="seg" role="radiogroup" aria-label="화면 방식"><label><input type="radio" name="md" id="mdN" checked><span>그냥 하기</span></label><label><input type="radio" name="md" id="mdA"><span>AR로 하기</span></label></div>
 <button class="btn sub" id="lbW" type="button">내 마법사 꾸미기</button>
@@ -874,7 +876,7 @@ async function enter(make){
   finally{busy=false;if(!ok){if(state==='lobby'){$('lbIn').hidden=false;$('lbOn').hidden=true}camOff();unlisten();voiceOff();ar=false;size()}}}
 $('lbNew').onclick=()=>enter(true);$('lbF').onsubmit=e=>{e.preventDefault();$('code').blur();enter(false)};
 $('code').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'')};
-$('rmL').onclick=async()=>{const b=$('rmL'),u=onClaude()?room.code:location.href.split('#')[0]+'#'+room.code;
+$('rmL').onclick=async()=>{const b=$('rmL'),u=onClaude()?room.code:location.origin+location.pathname+'#'+room.code;
   if(!onClaude()&&navigator.share)try{await navigator.share({title:'목소리 마법사',text:`방 번호 ${room.code}`,url:u});return}catch(e){if(e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(u);b.textContent='복사했어요'}catch{b.textContent='번호를 직접 알려 주세요'}};
 $('lbX').onclick=home;
@@ -976,6 +978,11 @@ function marks(){const W=innerWidth,H=innerHeight;for(const a of allies){const p
   else{const l=tmp.copy(f.g.position).applyQuaternion(cam.quaternion.clone().invert()),a=Math.abs(l.x)<Math.abs(l.y)&&l.z<0?Math.atan2(-l.y,l.x):l.x<0?Math.PI:0;
     const x=clamp(W/2+Math.cos(a)*W,28,W-28),y=clamp(H/2+Math.sin(a)*H,170,H-230);f.m.style.transform=`translate(${x}px,${y}px)`;f.edge.style.transform=`rotate(${a}rad)`}}}
 window.__g={cast,get v(){const e=new T.Euler().setFromQuaternion(cam.quaternion,'YXZ');return{yaw:+(e.y/rad).toFixed(1),pitch:+(e.x/rad).toFixed(1),roll:+(e.z/rad).toFixed(1),fov:+cam.fov.toFixed(1)}},get s(){return{state,ar,gyro,hp,score,wave,foes:foes.map(f=>[f.k,+f.r.toFixed(1),+f.a.toFixed(2),f.hp|0]),fx:fx.length,want}},skip(w){clear();wave=w-1;left=0;ready=0;nextWave()},heal(){hp=100},look(a){yaw=-a},hurt(n){hp-=n},get al(){return allies.map(a=>[a.k,a.m.textContent])},get fly(){return fly},get pv(){return pvp&&{name:pvp.name,ohp:pvp.f.hp,end:pvp.end,froz:pvp.froz>0,rd:my.rd}},rush(){ready=.01},setLook,get look(){return look},vox,pack,unpack,funny,VOICE,babble,LIVE,get clips(){return Object.keys(clips)}};
+/* 어떤 버전인지 보여 주고, 공개 웹페이지에서는 기기에 남은 예전 화면이면 새로 받게 한다 */
+const VER='12월 24일-5',PUB='wolfmaster957.github.io/ar';
+$('ver').textContent=`버전 ${VER} · `+(onClaude()?'Claude에서 연 화면':'로그인 없이 친구와 대전할 수 있어요');
+if(onClaude()){$('pubN').hidden=false;$('pubN').textContent=`로그인 없이 친구와 하려면 두 사람 모두 이 주소로 들어가세요: ${PUB}`}
+else if(location.protocol==='https:')fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(q=>q.ok?q.text():'').then(t=>{const v=t.match(/const VER='([^']+)'/)?.[1];if(!v||v===VER)return;const b=document.createElement('button');b.textContent='새 버전 받기';b.onclick=()=>location.replace(location.pathname+'?v='+Date.now()+location.hash);$('ver').replaceChildren(b)}).catch(()=>{});
 micIdle();world.visible=true;demo();if(/^#\d{6}$/.test(location.hash)){$('goV').click();$('code').value=location.hash.slice(1)} // 초대 링크로 들어온 경우
 requestAnimationFrame(tick);
 }
