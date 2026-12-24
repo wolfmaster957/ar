@@ -603,7 +603,8 @@ $('mic').onclick=()=>want?unlisten():listen();
 const VOICE={pitch:1.4,echo:.2,again:.3,wet:.3,vol:1};   // 음 높이, 에코 간격(초), 에코가 되풀이되는 정도, 에코 크기, 소리 크기
 const vox={on:false,ok:false,loud:0,echo:'',until:0,sent:0,got:0,miss:0};
 let vs=null,taping=false;
-const LIVE=!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)&&!(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+// 자신을 컴퓨터라고 알리는 패드가 많아서, 윈도우가 아닌데 터치가 되면 패드로 본다
+const LIVE=!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)&&(!navigator.maxTouchPoints||/Windows/.test(navigator.userAgent));
 let clips={};try{const c=JSON.parse(localStorage.getItem('vm-clips'))||{};for(const k of KEYS)if(typeof c[k]==='string')clips[k]=c[k]}catch{}
 function vxNote(){const n=Object.keys(clips).length;$('vxR').hidden=!$('vxT').checked;$('vxN').textContent=(LIVE?'이 기기에서는 외치는 순간의 목소리가 그대로 가요. 안 될 때는 녹음한 목소리가 가요.':'이 기기에서는 미리 녹음한 목소리가 가요. 녹음하지 않은 주문은 기계 목소리가 대신 외쳐요.')+` 녹음한 주문 ${n}/${KEYS.length}`}
 $('vxB').onclick=()=>openBook('lobby');
@@ -621,7 +622,7 @@ async function record(k){
     if(mr)try{mr.stop();await Promise.race([end,new Promise(k=>setTimeout(k,1500))]);const buf=await new Blob(parts,{type:mr.mimeType}).arrayBuffer(),a=await new Promise((k,no)=>{const p=ac.decodeAudioData(buf,k,no);p?.catch?.(no);setTimeout(no,2500)}),y=a.getChannelData(0);x=lastWords({ring:y,at:y.length,cut:0},a.sampleRate,75);if(x&&a.sampleRate!==sr)x=unpackRate(x,a.sampleRate,sr)}catch{x=null}
     vox.rec=x?'recorder':'ring';if(!x&&vs===v)x=lastWords(v,sr,75);voiceOff();
     if(!x){say(v.at?'목소리가 너무 작아요. 더 크게 다시 해 보세요':'소리가 들어오지 않았어요. 화면을 새로고침하고 다시 해 보세요');return}
-    clips[k]=pack(x,sr,16000);store.set('vm-clips',JSON.stringify(clips));say('녹음했어요! 상대에게는 이렇게 들려요');
+    clips[k]=pack(x,sr,16000);{const j=JSON.stringify(clips);store.set('vm-clips',j);say(store.get('vm-clips')===j?'녹음했어요! 상대에게는 이렇게 들려요':'녹음했지만 저장 공간이 없어서 화면을 닫으면 지워져요')}
     if(await awake())await new Promise(z=>setTimeout(z,funny(ac,unpack(clips[k]),16000)*1000+700));stIdle(k)
   }catch{say('녹음하지 못했어요. 다시 해 보세요')}
   finally{voiceOff();taping=false;b.textContent='녹음';b.classList.remove('on')}}
@@ -668,13 +669,19 @@ function pack(x,from,to){
   for(let i=0;i<n;i++){let d=y[i]*g-s.p,c=0,q=STEP[s.i];if(d<0){c=8;d=-d}if(d>=q){c|=4;d-=q}if(d>=q>>1){c|=2;d-=q>>1}if(d>=q>>2)c|=1;stepIma(s,c);b[i>>1]|=i&1?c<<4:c}
   let t='';for(const v of b)t+=String.fromCharCode(v);return btoa(t)}
 function unpack(d){const t=atob(d),o=new Float32Array(t.length*2),s={p:0,i:0};for(let i=0;i<t.length;i++){const b=t.charCodeAt(i);o[i*2]=stepIma(s,b&15)/32768;o[i*2+1]=stepIma(s,b>>4)/32768}return o}
+const loudness=x=>{let m=0;for(let i=0;i+800<=x.length;i+=800){let q=0;for(let j=0;j<800;j++)q+=x[i+j]*x[i+j];m=Math.max(m,Math.sqrt(q/800))}return m};
+/* 보낸 목소리에 번호(q)를 붙이고, 상대는 받은 번호와 결과를 자기 상태(vm.vk)로 알려 준다. 답이 없으면 한 번 더 보낸다 */
+let sentV=null;
+const VKSAY={ok:'상대가 내 목소리를 들었어요',say:'기계 목소리로 들렸어요. 주문책에서 녹음해 주세요',mute:'상대가 게임 소리를 꺼 놨어요',fail:'상대 기기에서 소리가 막혔어요'};
+function voiceAck(vk){if(!sentV||!Array.isArray(vk)||vk[0]!==sentV.q)return;vox.ack=vk[1];sentV=null;if(VKSAY[vk[1]])mic(VKSAY[vk[1]],1.6)}
+function stepVoice(){if(!sentV||Date.now()-sentV.t<(room?.rate===8000?6000:2500))return;if(sentV.n++<1&&room){sentV.t=Date.now();room.voice(sentV.v);vox.again=(vox.again||0)+1}else{sentV=null;vox.ack='none';mic('목소리가 상대에게 가지 못했어요',2.5)}}
 function sendVoice(k){
-  if(!room||!$('vxT').checked)return;const v=vs,rate=room.rate;
+  if(!room)return;if(!$('vxT').checked){mic('내 목소리 들려주기가 꺼져 있어요',2);return}const v=vs,rate=room.rate;
   const t0=Date.now();let calmAt=0;const go=()=>{if(!room||!pvp)return;let d='';
     if(v&&vs===v){const n=Date.now();if(v.lv>.015)calmAt=0;else calmAt||=n;if(n-t0<1300&&!(n-t0>=300&&calmAt&&n-calmAt>=220)){setTimeout(go,50);return}} // 말이 끝나기 전에 주문이 나가기도 해서 조용해질 때까지 기다렸다 자름
-    if(v&&vs===v){const x=lastWords(v,ac.sampleRate);v.cut=v.at;if(x&&x.length>ac.sampleRate*.5)d=pack(x,ac.sampleRate,rate)}
+    if(v&&vs===v){const x=lastWords(v,ac.sampleRate);v.cut=v.at;if(x&&x.length>ac.sampleRate*.5&&loudness(x)>.02)d=pack(x,ac.sampleRate,rate)}
     vox.how=d?'live':clips[k]?'clip':'say';if(!d&&clips[k])d=rate===16000?clips[k]:pack(unpack(clips[k]),16000,rate);
-    vox.sent++;room.voice({k,r:rate,d})};go()}
+    vox.sent++;const v2={k,r:rate,d,q:Math.random()*1e9|0};sentV={q:v2.q,v:v2,t:Date.now(),n:0};room.voice(v2)};go()}
 /* 말 빠르기는 그대로 두고 음만 높이려고, 미리 pitch배로 늘려 놓는다(비슷한 물결끼리 이어 붙이기) */
 function stretch(x,rate,f){
   const H=Math.round(rate*.015),W=H*2,S=Math.round(rate*.008),n=Math.floor(x.length*f),o=new Float32Array(n+W),g=i=>x[i]||0;let prev=0;
@@ -689,12 +696,15 @@ function funny(ctx,x,rate){
   s.connect(out);s.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(wet);wet.connect(out);out.connect(ctx.destination);s.start();
   s.onended=()=>setTimeout(()=>out.disconnect(),2000);return b.duration/VOICE.pitch}
 async function gotVoice(v,peer){
-  if(!pvp||peer!==pvp.peer||!v||!KEYS.includes(v.k)||![8000,16000].includes(v.r)||typeof v.d!=='string'||v.d.length>38000)return;
-  if(v.d.length<40){vox.got++;if(muted)return;const over=()=>{vox.until=Date.now()+1800};
-    if(speak(v.k,over)){vox.played=(vox.played||0)+1;vox.spoke=v.k;vox.echo=v.k;vox.until=Date.now()+5000;pvp.say=Math.max(pvp.say,1.8);pvp.talk=1.4;return}vox.got--}
-  let x,rate=v.r;try{if(v.d.length>=40)x=unpack(v.d);else{x=babble(v.k);rate=16000}}catch{return}
-  vox.got++;vox.dur=x.length/rate;if(muted||!await awake()||!pvp)return;
-  const t=funny(ac,x,rate);vox.played=(vox.played||0)+1;vox.echo=v.k;vox.until=Date.now()+t*1000+2200;pvp.say=Math.max(pvp.say,t+.4);pvp.talk=t}
+  if(!pvp||peer!==pvp.peer||!v||!KEYS.includes(v.k)||![8000,16000].includes(v.r)||typeof v.d!=='string'||v.d.length>48000)return;
+  const q=v.q|0,tell=t=>{if(q)pub({vk:[q,t]})};if(q&&q===pvp.vq){if(my.vk)pub({vk:my.vk});return}pvp.vq=q; // 다시 온 같은 목소리는 또 틀지 않고 답만 다시 보냄
+  let x=null,rate=v.r;if(v.d.length>=40)try{x=unpack(v.d)}catch{}
+  vox.got++;if(x)vox.dur=x.length/rate;if(muted){tell('mute');return}
+  const live=await awake();if(!pvp)return;
+  if(!x||!live){const over=()=>{vox.until=Date.now()+1800}; // 녹음이 없거나 소리 장치가 막혔으면 읽어 주기 목소리로
+    if(speak(v.k,over)){vox.played=(vox.played||0)+1;vox.spoke=v.k;vox.echo=v.k;vox.until=Date.now()+5000;pvp.say=Math.max(pvp.say,1.8);pvp.talk=1.4;tell('say');return}
+    if(!live){tell('fail');return}x=babble(v.k);rate=16000}
+  const t=funny(ac,x,rate);vox.played=(vox.played||0)+1;vox.echo=v.k;vox.until=Date.now()+t*1000+2200;pvp.say=Math.max(pvp.say,t+.4);pvp.talk=t;tell(v.d.length>=40?'ok':'say')}
 {const t=$('vxT');t.checked=store.get('vm-voice')!=='0'&&!!navigator.mediaDevices?.getUserMedia;t.onchange=()=>{store.set('vm-voice',t.checked?'1':'0');vxNote()}}
 
 /* ───────── 카메라 · 자이로 ───────── */
@@ -894,12 +904,12 @@ async function peerRoom(code,make,changed,voice){
   let peer=null;
   if(make)for(let i=0;!peer;i++){code=newCode();try{peer=await opened(host(code))}catch(e){if(e.message!=='used'||i>4)throw Error('net')}}
   else peer=await opened();
-  let conn=null,them='',vm=null,mine={vm:null},heard=0,dead=false,timer=0,last=0,retry=0;
+  let bits=null,conn=null,them='',vm=null,mine={vm:null},heard=0,dead=false,timer=0,last=0,retry=0;
   const send=()=>{timer=0;last=Date.now();if(conn?.open)try{conn.send(JSON.stringify({vm:mine.vm}))}catch{}};
   const soon=()=>{if(!timer&&!dead)timer=setTimeout(send,Math.max(0,50-(Date.now()-last)))};   // 1초에 20번까지만 보냄
   const drop=c=>{if(c!==conn)return;conn=null;vm=null;retry=Date.now()+1500;changed()};
   const use=(c,who)=>{const old=conn;conn=c;them=who;heard=Date.now();if(old&&old!==c)old.close();
-    c.on('data',d=>{if(c!==conn)return;heard=Date.now();if(typeof d!=='string'||d.length>40000)return;try{const m=JSON.parse(d);if(m.v){voice(m.v,them);return}if(d.length>3000)return;if(m.bye){c.close();drop(c);return}vm=m.vm&&typeof m.vm==='object'&&m.vm.n?m.vm:null;changed()}catch{}});
+    c.on('data',d=>{if(c!==conn)return;heard=Date.now();if(typeof d!=='string'||d.length>40000)return;try{const m=JSON.parse(d);if(m.v){const v=m.v;if(!(v.n>1)){voice(v,them);return}if(v.n>8||typeof v.d!=='string')return;if(bits?.q!==v.q)bits={q:v.q,got:[]};bits.got[v.p|0]=v.d;let n=0;for(let i=0;i<v.n;i++)if(typeof bits.got[i]==='string')n++;if(n===v.n){const d=bits.got.join('');bits=null;voice({k:v.k,r:v.r,q:v.q,d},them)}return}if(d.length>3000)return;if(m.bye){c.close();drop(c);return}vm=m.vm&&typeof m.vm==='object'&&m.vm.n?m.vm:null;changed()}catch{}});
     c.on('close',()=>drop(c));c.on('error',()=>drop(c));send();changed()};
   const dial=()=>new Promise((ok,no)=>{const c=peer.connect(host(code),{reliable:true,serialization:'raw',metadata:{id}});let done=false;
     const end=e=>{if(done)return;done=true;clearTimeout(t);peer.off('error',bad);if(e){c.close();no(e)}else ok()};
@@ -914,7 +924,8 @@ async function peerRoom(code,make,changed,voice){
     else if(!make&&!dialing&&Date.now()>retry&&!peer.disconnected&&!peer.destroyed){dialing=true;dial().catch(()=>{retry=Date.now()+3000}).finally(()=>dialing=false)}},1000);
   const me=make?'host':id;
   const bye=()=>{if(conn?.open)try{conn.send('{"bye":1}')}catch{}};addEventListener('pagehide',bye);
-  return{code,rate:16000,voice(v){if(conn?.open)try{conn.send(JSON.stringify({v}))}catch{}},connected:()=>!peer.destroyed&&(make||!!conn),
+  return{code,rate:16000,voice(v){const S=9000,n=Math.max(1,Math.ceil(v.d.length/S)),c=conn; // 기기에 따라 큰 덩어리는 사라지기도 해서 잘게 나눠 보냄
+      for(let p=0;p<n;p++)setTimeout(()=>{if(c?.open)try{c.send(JSON.stringify({v:{...v,p,n,d:v.d.slice(p*S,p*S+S)}}))}catch{}},p*25)},connected:()=>!peer.destroyed&&(make||!!conn),
     peers:()=>[{peer:me,sameTab:true,kind:'viewer',presence:mine},...(vm?[{peer:them,sameTab:false,kind:'viewer',presence:{vm}}]:[])],
     async presence(p){mine=p;soon()},
     close(){dead=true;clearTimeout(timer);clearInterval(beat);removeEventListener('pagehide',bye);bye();setTimeout(()=>peer.destroy(),300)}}}
@@ -927,12 +938,12 @@ async function claudeRoom(code,make,changed,voice){
   // 받은 조각 번호(a.m)를 상대가 알려 주면 빠진 조각만 다시 보낸다
   let part=0,vid=0;const box={},stop=()=>{clearInterval(part);part=0;q.presence({v:null}).catch(()=>{})};
   const parts=()=>{for(const p of same()){const v=p.presence.v;if(p.sameTab||!v||typeof v.d!=='string'||!(v.n>0&&v.n<=16)||!(v.i>0))continue;const b=box[p.peer]?.i===v.i?box[p.peer]:(box[p.peer]={i:v.i,got:[],end:false});if(b.end)continue;
-    if(typeof b.got[v.p|0]==='string')continue;b.got[v.p|0]=v.d;let n=0,m=0;for(let i=0;i<v.n;i++)if(typeof b.got[i]==='string'){n++;m|=1<<i}q.presence({a:{i:v.i,m}}).catch(()=>{});if(n===v.n){b.end=true;voice({k:v.k,r:v.r,d:b.got.slice(0,v.n).join('')},p.peer)}}};
+    if(typeof b.got[v.p|0]==='string')continue;b.got[v.p|0]=v.d;let n=0,m=0;for(let i=0;i<v.n;i++)if(typeof b.got[i]==='string'){n++;m|=1<<i}q.presence({a:{i:v.i,m}}).catch(()=>{});if(n===v.n){b.end=true;voice({k:v.k,r:v.r,q:v.q,d:b.got.slice(0,v.n).join('')},p.peer)}}};
   const same=()=>q.peers().filter(p=>p.sameTab||p.presence.vm?.code===code),un=[q.onPeers(()=>{parts();changed()},()=>changed()),q.onConnection(()=>changed(),()=>{})];
   if(!make){for(let i=0;i<20&&!same().some(p=>!p.sameTab);i++)await new Promise(k=>setTimeout(k,200));const n=same().filter(p=>!p.sameTab).length;if(n!==1){un.forEach(f=>f());throw Error(n?'full':'none')}}
   return{code,rate:8000,voice(v){clearInterval(part);const S=2400,n=Math.max(1,Math.ceil(v.d.length/S)),i=++vid+Date.now()%1e6*100;const end=Date.now()+5000;let t=-1;
     const next=()=>{const m=same().find(p=>!p.sameTab&&p.presence.a?.i===i)?.presence.a.m|0;let c=0;do t=(t+1)%n;while(m>>t&1&&++c<n);
-      if(c>=n||Date.now()>end){stop();return}q.presence({v:{i,p:t,n,k:v.k,r:v.r,d:v.d.slice(t*S,t*S+S)}}).catch(()=>{})};next();part=setInterval(next,130)},
+      if(c>=n||Date.now()>end){stop();return}q.presence({v:{i,p:t,n,q:v.q,k:v.k,r:v.r,d:v.d.slice(t*S,t*S+S)}}).catch(()=>{})};next();part=setInterval(next,130)},
     connected:()=>q.connected(),peers:same,presence:p=>q.presence({vm:{...p.vm,code}}),close(){un.forEach(f=>f());clearInterval(part);q.presence({vm:null,v:null,a:null}).catch(()=>{})}}}
 const WHY={p2p:'친구의 기기와 연결하지 못했어요. 두 사람 모두 다른 와이파이나 모바일 데이터로 바꿔 보세요.',none:'그런 방이 없어요. 번호를 다시 확인해 주세요.',full:'이미 두 명이 들어간 방이에요.',net:'인터넷 연결이 안 돼요. 잠시 뒤에 다시 해 보세요.',claude:'여기서는 온라인에 연결할 수 없어요. 초대받은 계정으로 Claude에 로그인한 브라우저에서 열어 주세요.'};
 const lbErr=t=>{$('lbE').textContent=t};
@@ -970,7 +981,7 @@ function lobby(){
     t.textContent=n;m.textContent={busy:'대전 중이에요',in:'대전을 신청했어요!',out:'답을 기다리는 중',free:'대기 중'}[st]+(same?'':' · 버전이 달라요. 두 사람 모두 새로고침하세요');t.append(m);b.textContent={in:'받아주기',out:'취소',free:'대전 신청'}[st]||'';b.hidden=st==='busy';b.className=st==='in'?'hot':'';
     b.onclick=()=>{audio();pub({vs:st==='out'?null:peer,...fresh()});shown='';lobby()};li.append(t,b);return li}))}
 function match(p){ // 한 판 시작
-  start();const v=p.presence.vm;addFoe('wiz',false,v.lk);const f=foes[0];f.pvp=1;f.a=0;f.r=f.r0=ar?5.4:6.2;f.s=ar?1:1.5;f.hp=f.max=100;f.h=0;
+  sentV=null;start();const v=p.presence.vm;addFoe('wiz',false,v.lk);const f=foes[0];f.pvp=1;f.a=0;f.r=f.r0=ar?5.4:6.2;f.s=ar?1:1.5;f.hp=f.max=100;f.h=0;
   f.sh.scale.setScalar(1.3*f.s);f.m.className='mk wz';f.box.innerHTML='<div class="say"></div><div class="nn"></div><div class="bar"><i></i></div>';f.box.querySelector('.nn').textContent=nm(v);f.barI=f.box.querySelector('i');
   pvp={D:f.r0,x:0,z:-f.r0,sentAt:0,peer:p.peer,name:nm(v),f,seen:0,gone:0,froz:0,wet:0,burn:0,pois:0,tick:1,say:0,end:'',warn:0,ls:[]};pub({...fresh(),rd:my.rd,g:1});shown=''}
 function sent(k,name){const a=allies[allies.length-1];pub({c:[...my.c,[(my.c.at(-1)?.[0]||0)+1,k,(name||'').slice(-8),k==='spawn'?a?.k:'']].slice(-8)})}
@@ -1004,6 +1015,7 @@ function foeCast(k,name,ak){
 function ball(a,b,c,t,end,cs,z=1){const g=new T.Group();g.add(M(BALL,flat(0xffffff),0,0,0,.07*z),M(BALL,flat(c,{transparent:true,opacity:.65}),0,0,0,.14*z));addFx(g,t,q=>{g.position.lerpVectors(a,b,q*.92);g.position.y+=Math.sin(q*3.14)*.4;puff(g.position,{n:z>1?5:2,c:cs||c,sp:.5,life:.5,s:.2*z})},end)}
 function stepPvp(dt){
   const f=pvp.f,p=others().find(p=>p.peer===pvp.peer),v=p?.presence.vm;
+  voiceAck(v?.vk);stepVoice();
   // 상대가 나갔는지
   pvp.gone=v&&v.vs===meId()&&!v.away?0:pvp.gone+dt*(v&&v.vs!==meId()?6:1);
   if(state==='over'||pvp.end){
@@ -1064,7 +1076,7 @@ function marks(){const W=innerWidth,H=innerHeight;for(const a of allies){const p
     const x=clamp(W/2+Math.cos(a)*W,28,W-28),y=clamp(H/2+Math.sin(a)*H,phone.matches?W>H?80:200:170,H-(phone.matches?W>H?170:230:230));f.m.style.transform=`translate(${x}px,${y}px)`;f.edge.style.transform=`rotate(${a}rad)`}}}
 window.__g={refresh,get ears(){return rec},cast,get v(){const e=new T.Euler().setFromQuaternion(cam.quaternion,'YXZ');return{yaw:+(e.y/rad).toFixed(1),pitch:+(e.x/rad).toFixed(1),roll:+(e.z/rad).toFixed(1),fov:+cam.fov.toFixed(1)}},get s(){return{state,ar,gyro,hp,score,wave,foes:foes.map(f=>[f.k,+f.r.toFixed(1),+f.a.toFixed(2),f.hp|0]),fx:fx.length,want}},skip(w){clear();wave=w-1;left=0;ready=0;nextWave()},heal(){hp=100},look(a){yaw=-a},hurt(n){hp-=n},get al(){return allies.map(a=>[a.k,a.m.textContent])},get fly(){return fly},get pv(){return pvp&&{name:pvp.name,ohp:pvp.f.hp,end:pvp.end,froz:pvp.froz>0,rd:my.rd}},rush(){ready=.01},get at(){return[+at.x.toFixed(2),+at.z.toFixed(2)]},get fp(){return foes.map(f=>[+f.g.position.x.toFixed(2),+f.g.position.z.toFixed(2)])},got,setLook,get look(){return look},vox,pack,unpack,funny,stretch,VOICE,babble,LIVE,get clips(){return Object.keys(clips)}};
 /* 어떤 버전인지 보여 주고, 공개 웹페이지에서는 기기에 남은 예전 화면이면 새로 받게 한다 */
-const VER='12월 24일-9',PUB='wolfmaster957.github.io/ar';
+const VER='12월 24일-10',PUB='wolfmaster957.github.io/ar';
 $('ver').textContent=`버전 ${VER} · `+(onClaude()?'Claude에서 연 화면':'로그인 없이 친구와 대전할 수 있어요');
 if(onClaude()){$('pubN').hidden=false;$('pubN').textContent=`로그인 없이 친구와 하려면 두 사람 모두 이 주소로 들어가세요: ${PUB}`}
 else if(location.protocol==='https:'){const check=()=>fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(q=>q.ok?q.text():'').then(t=>{const v=t.match(/const VER='([^']+)'/)?.[1];if(!v||v===VER)return;
