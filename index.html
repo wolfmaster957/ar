@@ -116,8 +116,23 @@ em{font-family:Dokdo,Jua,"IBM Plex Sans KR",sans-serif;font-style:normal;font-we
 .set span{font:15px/1.5 "IBM Plex Sans KR",sans-serif}
 .btn.sub{background:#ffffff22;color:var(--cream)}
 #hurt{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px var(--coral);opacity:0;transition:opacity .4s}
-@media(max-width:699px){.modes .wd{grid-column:1/-1}#spells{grid-template-columns:repeat(6,minmax(0,1fr))}#spells div{height:52px;font-size:13px}#joy{left:18px;bottom:calc(262px + var(--sb));width:112px;height:112px}#spells svg{width:22px;height:22px}}
-@media(max-height:560px){#joy{bottom:calc(72px + var(--sb));width:104px;height:104px}#spells div{height:50px}#spells svg{width:20px;height:20px}#hint{font-size:16px;padding:4px 12px}.modes{margin-top:8px}#say{margin-top:8px}#home p{display:none}h1{font-size:44px}}
+#joyZ{display:none}
+@media(max-width:699px){.modes .wd{grid-column:1/-1}}
+/* 휴대폰: 로블록스처럼 가운데를 비우고 엄지가 닿는 아래쪽 양옆만 쓴다. 왼쪽 아래 어디를 눌러도 그 자리에 조이스틱이 생긴다 */
+@media(max-width:699px),(max-height:560px){
+#hud{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+#joyZ{display:block;position:absolute;left:0;bottom:0;width:50%;height:56%;pointer-events:auto;touch-action:none;-webkit-touch-callout:none}
+#joy{left:26px;bottom:calc(72px + var(--sb));width:120px;height:120px}
+#spells{display:flex;justify-content:center;gap:3px;pointer-events:none}#spells div{flex:1;max-width:32px;height:30px;border-radius:9px;font-size:0;padding:0;justify-content:center;gap:0}#spells svg{width:18px;height:18px}
+.hp .t{height:16px;padding:3px}.hp .t b{top:3px;left:3px;height:10px}.stat{font-size:16px;margin-top:2px}
+#hint{position:absolute;left:50%;top:calc(84px + var(--st));transform:translateX(-50%);display:flex;gap:8px;align-items:baseline;white-space:nowrap;font-size:19px;padding:5px 14px;pointer-events:none}#hint em{font-size:17px}
+#mic{position:absolute;left:50%;top:calc(130px + var(--st));transform:translateX(-50%);min-height:36px;padding:3px 13px 3px 9px;font-size:14px;max-width:78%}#mic::after{content:"";position:absolute;inset:-4px}#mic svg{width:18px;height:18px}
+#warn{top:calc(176px + var(--st))}}
+@media(max-height:560px){
+.hp{max-width:210px}#joyZ{width:44%;height:76%}#joy{left:calc(40px + env(safe-area-inset-left));bottom:calc(34px + var(--sb));width:116px;height:116px}
+#hint{top:calc(8px + var(--st));font-size:17px;padding:4px 12px}#mic{top:auto;bottom:calc(46px + var(--sb));max-width:38%}#warn{top:calc(56px + var(--st))}
+#home{gap:8px}#home header{min-height:0}#say{display:none!important}h1{font-size:44px}#home p:not(#ver){display:none}.modes{grid-template-columns:repeat(5,minmax(0,1fr));margin-top:10px}.modes .wd{grid-column:auto}
+.scr{padding-top:calc(12px + var(--st));padding-bottom:calc(12px + var(--sb))}#lbIn:not([hidden]){display:block;columns:2;column-gap:28px}#lbIn>*{break-inside:avoid}#lbIn>p{margin-top:0}#lbIn>p:not(#pubN){display:none}.tog small{display:none}.modes button{padding:12px 12px}.modes b{font-size:19px;word-break:keep-all}.modes span{font-size:12px;line-height:1.35;word-break:keep-all}}
 @media(prefers-reduced-motion:reduce){#call.go{animation-timing-function:step-end}.dmg{animation-timing-function:step-end}}
 </style>
 </head>
@@ -141,6 +156,7 @@ em{font-family:Dokdo,Jua,"IBM Plex Sans KR",sans-serif;font-style:normal;font-we
   <div id="warn"></div>
   <div id="cross"></div>
   <div id="call" aria-live="polite"></div>
+  <div id="joyZ"></div>
   <div id="joy" role="application" aria-label="움직이기"><svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 6l7 9H43zM50 94l7-9H43zM6 50l9-7v14zM94 50l-9-7v14z"/></svg><b></b></div>
   <div class="bot">
     <div id="hint" hidden></div>
@@ -542,25 +558,39 @@ function micIdle(){$('mic').classList.toggle('on',want);$('micT').textContent=wa
 let train=null;
 /* 한 번 말할 때 마법은 하나만: 처음 알아들은 주문만 쓰고, 이어서 말했거나 뒤늦게 한꺼번에 도착한 주문은 버린다.
    잠깐(QUIET) 조용했다가 다시 말하면 새로 외친 것으로 본다. 주문 하나를 외치는 데 걸리는 시간(SPEAK)보다 빨리 온 주문은 밀려 있던 것이다 */
-const QUIET=700,SPEAK=900;let used={},dead={},txt={},heardAt=0,spellAt=-1e9;
-function heard(e){
-  const now=performance.now(),quiet=now-heardAt>QUIET;heardAt=now;let one=false;
-  for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i],alts=[...r].map(a=>a.transcript);
-    if(train){if(alts[0].trim())learn(alts,r.isFinal);continue}
-    const s=alts[0].trim(),all=strip(s),old=txt[i-1];txt[i]=all;
-    if(one)dead[i]=1;if(dead[i])continue;
-    if(used[i]&&(r.isFinal||!quiet)){done[i]=Math.max(done[i],all.length);continue}
-    const from=done[i]||(old&&all.length>old.length&&all.startsWith(old)?old.length:0),rest=alts.map(a=>strip(a).slice(from)).filter(Boolean),m=rest.length&&firstSpell(rest,!r.isFinal); // 이미 쓴 앞부분은 건너뜀
-    if(m&&pvp&&m.k===vox.echo&&Date.now()<vox.until){done[i]=all.length;used[i]=1;mic('상대 목소리예요',1)} // 스피커로 들린 상대의 주문에 내 마법이 나가지 않게
-    else if(m&&now-spellAt<SPEAK){dead[i]=1;mic('주문은 한 번에 하나씩 외쳐요',1.5)}
-    else if(m){done[i]=all.length;used[i]=1;one=true;spellAt=now;mic(`“${s.slice(-14)}” ${SP[m.k].n}`);if(cast(m.k,true,m.name)&&pvp)sendVoice(m.k)}
-    else if(s&&!(r.isFinal&&from)){const g=guess(s);mic(`“${s.slice(-14)}”`+(r.isFinal?g.v>.4?` ${SP[g.k].n}과 비슷해요. 다시!`:' 모르는 주문이에요':''),2.5)}}}
+const QUIET=700,SPEAK=900,SETTLE=650;let used={},soft={},txt={},heardAt=0,spellAt=-1e9,settle=0;
+/* 패드와 아이폰은 말이 끝나도 '끝났다'고 알려 주지 않고 한 줄에 계속 이어 붙인다. 그래서 SETTLE 동안 글자가 그대로면 말이 끝난 것으로 본다(still).
+   done: 이미 마법으로 쓴 데까지의 글자 수, soft: 주문이 아니라고 본 데까지의 글자 수, used: 이번에 말한 것으로 이미 마법을 썼음 */
+function heard(e,still){
+  const now=performance.now(),quiet=!still&&now-heardAt>QUIET,last=e.results.length-1;let one=false;if(!still)heardAt=now;
+  clearTimeout(settle);if(!still&&last>=0&&!e.results[last].isFinal)settle=setTimeout(()=>{if(want)heard(e,true)},SETTLE);
+  for(let i=still?last:e.resultIndex;i<=last;i++){const r=e.results[i],fin=r.isFinal||!!still,alts=[...r].map(a=>a.transcript),s=alts[0].trim(),all=strip(s);
+    if(train){const k=soft[i]||0,t=alts.map(a=>strip(a).slice(k)).filter(Boolean);if(t.length&&!(k&&r.isFinal))learn(k?t:alts,fin);if(fin)soft[i]=all.length;continue}
+    const old=txt[i-1];if(!still)txt[i]=all;
+    if(one){used[i]=1;done[i]=all.length;continue}
+    if(used[i]){if(fin||!quiet){done[i]=Math.max(done[i]||0,all.length);continue}delete used[i];delete soft[i]} // 조용했다가 다시 말하기 시작함
+    const base=done[i]||(old&&all.length>old.length&&all.startsWith(old)?old.length:0);let m=null;             // 이미 쓴 앞부분은 건너뜀
+    for(const from of new Set([soft[i]>base&&soft[i]<all.length?soft[i]:base,base])){const rest=alts.map(a=>strip(a).slice(from)).filter(Boolean);if(!m&&rest.length)m=firstSpell(rest,!fin)}
+    const eat=()=>{done[i]=all.length;used[i]=1};
+    if(m&&pvp&&m.k===vox.echo&&Date.now()<vox.until){eat();mic('상대 목소리예요',1)} // 스피커로 들린 상대의 주문에 내 마법이 나가지 않게
+    else if(m&&now-spellAt<SPEAK){eat();mic('주문은 한 번에 하나씩 외쳐요',1.5)}
+    else if(m){eat();one=true;spellAt=now;mic(`“${s.slice(-14)}” ${SP[m.k].n}`);if(cast(m.k,true,m.name)&&pvp)sendVoice(m.k)}
+    else{const t=all.slice(Math.max(base,soft[i]<all.length?soft[i]:0));if(t&&!(r.isFinal&&base)){const g=guess(t);mic(`“${t.slice(-14)}”`+(fin?g.v>.4?` ${SP[g.k].n}과 비슷해요. 다시!`:' 모르는 주문이에요':''),2.5)}if(fin)soft[i]=all.length}}}
+const APPLE=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+function ears(){
+  const me=rec=new SR(),on=f=>e=>{if(rec===me)f(e)};me.lang='ko-KR';me.continuous=true;me.interimResults=true;me.maxAlternatives=5;
+  me.onstart=on(()=>{done={};used={};soft={};txt={};clearTimeout(settle);startedAt=Date.now()});me.onresult=on(e=>{fails=0;vox.ok=true;heard(e)});
+  me.onerror=on(e=>{if(e.error==='audio-capture'&&vox.on){voiceOff('녹음해 둔 목소리로 바꿔 보낼게요');return}if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){want=false;micIdle();if(train){const k=train;train=null;stIdle(k);$('st-'+k).textContent='마이크를 쓸 수 없어요. 권한을 확인해 주세요'}mic(e.error==='audio-capture'?'마이크를 찾지 못했어요. 연결을 확인해 주세요':'마이크가 막혀 있어요. 권한을 허용한 뒤 여기를 누르세요',6)}else if(e.error==='network'){fails+=3;mic('음성인식 서버에 연결하지 못했어요',4)}});
+  me.onend=on(()=>{clearTimeout(stuck);if(!want)return;if(Date.now()-startedAt<800&&!fresh1)fails++;fresh1=false;if(fails>4&&vox.on){voiceOff('녹음해 둔 목소리로 바꿔 보낼게요');fails=0}if(fails>8){want=false;micIdle();mic('음성인식이 멈췄어요. 눌러서 다시 켜세요',8);return}setTimeout(()=>{if(want&&rec===me)try{me.start()}catch{}},fails?600:120)})}
+/* 패드와 아이폰의 음성인식은 아무 말 없이 멈춰 버리기도 하고, 글이 길어지면 둔해진다. 조용할 때를 골라 새로 켠다 */
+let stuck=0,fresh1=false,wokeAt=0;
+function refresh(){if(!want||!rec)return;wokeAt=performance.now();fresh1=true;const me=rec;clearTimeout(stuck);stuck=setTimeout(()=>{if(want&&rec===me){ears();try{rec.start()}catch{}}},1000);try{me.abort()}catch{}}
+if(APPLE)setInterval(()=>{if(!want||!rec||document.hidden)return;const n=performance.now(),idle=n-Math.max(heardAt,wokeAt);
+  if(idle>9000||idle>1500&&n-wokeAt>1500&&Object.values(txt).join('').length>36)refresh()},500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&want&&APPLE)setTimeout(refresh,300)});
 function listen(){
   if(!SR){micIdle();return}
-  want=true;fails=0;if(!rec){rec=new SR();rec.lang='ko-KR';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=5;
-    rec.onstart=()=>{done={};used={};dead={};txt={};startedAt=Date.now()};rec.onresult=e=>{fails=0;vox.ok=true;heard(e)};
-    rec.onerror=e=>{if(e.error==='audio-capture'&&vox.on){voiceOff('녹음해 둔 목소리로 바꿔 보낼게요');return}if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){want=false;micIdle();if(train){const k=train;train=null;stIdle(k);$('st-'+k).textContent='마이크를 쓸 수 없어요. 권한을 확인해 주세요'}mic(e.error==='audio-capture'?'마이크를 찾지 못했어요. 연결을 확인해 주세요':'마이크가 막혀 있어요. 권한을 허용한 뒤 여기를 누르세요',6)}else if(e.error==='network'){fails+=3;mic('음성인식 서버에 연결하지 못했어요',4)}};
-    rec.onend=()=>{if(!want)return;if(Date.now()-startedAt<800)fails++;if(fails>4&&vox.on){voiceOff('녹음해 둔 목소리로 바꿔 보낼게요');fails=0}if(fails>8){want=false;micIdle();mic('음성인식이 멈췄어요. 눌러서 다시 켜세요',8);return}setTimeout(()=>{if(want)try{rec.start()}catch{}},fails?600:120)}}
+  want=true;fails=0;wokeAt=performance.now();if(!rec)ears();
   try{rec.start()}catch{} micIdle()}
 function unlisten(){want=false;try{rec?.abort()}catch{}micIdle()}
 $('mic').onclick=()=>want?unlisten():listen();
@@ -767,15 +797,17 @@ function stepDoll(dt){ // 고르는 칸을 피해 빈 곳 한가운데에 세움
 /* 움직이기: 왼쪽 아래 조이스틱(또는 W A S D). 보고 있는 쪽이 앞이다. 다른 손가락으로 화면을 밀어 동시에 둘러볼 수 있다.
    혼자 하는 AR에서는 진짜 방 안에 몬스터를 세워 두므로 쓰지 않는다 */
 const SPEED=2.4,DODGE=1.7,joy={id:null,x:0,y:0},vel={x:0,z:0};let step=0;
-function joyOff(){joy.id=null;joy.x=joy.y=0;$('joy').classList.remove('on');$('joy').lastElementChild.style.transform=''}
+function joyOff(){joy.id=null;joy.x=joy.y=0;$('joy').classList.remove('on');$('joy').lastElementChild.style.transform='';$('joy').style.translate=''}
 function still(){at.x=at.z=vel.x=vel.z=0;joyOff()}
 function joyMove(e){const b=$('joy').getBoundingClientRect(),m=b.width*.36;let x=(e.clientX-b.x-b.width/2)/m,y=(e.clientY-b.y-b.height/2)/m;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}
   $('joy').lastElementChild.style.transform=`translate(${x*m}px,${y*m}px)`;const z=l<.15?0:1;joy.x=x*z;joy.y=y*z}
-$('joy').addEventListener('pointerdown',e=>{if(joy.id!==null)return;e.preventDefault();joy.id=e.pointerId;$('joy').setPointerCapture(e.pointerId);$('joy').classList.add('on');joyMove(e)});
-$('joy').addEventListener('pointermove',e=>{if(e.pointerId===joy.id)joyMove(e)});
-['pointerup','pointercancel','lostpointercapture'].forEach(n=>$('joy').addEventListener(n,e=>{if(e.pointerId===joy.id)joyOff()}));
+for(const z of [$('joy'),$('joyZ')]){ // joyZ: 휴대폰에서만 켜지는 넓은 자리. 누른 곳으로 조이스틱이 옮겨 온다
+  z.addEventListener('pointerdown',e=>{if(joy.id!==null)return;e.preventDefault();joy.id=e.pointerId;z.setPointerCapture(e.pointerId);const j=$('joy');j.classList.add('on');
+    if(getComputedStyle($('joyZ')).display!=='none'){const b=j.getBoundingClientRect(),h=b.width/2;j.style.translate=`${clamp(e.clientX,h+6,innerWidth-h)-b.x-h}px ${clamp(e.clientY,h,innerHeight-h-6)-b.y-h}px`}joyMove(e)});
+  z.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)joyMove(e)});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>z.addEventListener(n,e=>{if(e.pointerId===joy.id)joyOff()}))}
 function stepMove(dt){
-  $('joy').hidden=ar&&!pvp;let x=0,y=0;
+  $('joy').hidden=$('joyZ').hidden=ar&&!pvp;let x=0,y=0;
   if(state!=='play'){if(joy.id!==null)joyOff()}
   else if(ready<=0&&(!ar||pvp)&&!(pvp&&(pvp.end||pvp.froz>0))){x=joy.x+(down.KeyD?1:0)-(down.KeyA?1:0);y=joy.y+(down.KeyS?1:0)-(down.KeyW?1:0);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}}
   const l=Math.hypot(fwd.x,fwd.z)||1,fx=fwd.x/l,fz=fwd.z/l,k=1-Math.exp(-dt*12);vel.x+=((-fz*x-fx*y)*SPEED-vel.x)*k;vel.z+=((fx*x-fz*y)*SPEED-vel.z)*k;
@@ -789,19 +821,19 @@ $('pz').onclick=pause;$('res').onclick=()=>{audio();show('play');if(wasMic)liste
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(pvp)pub({away:1});else pause();stopTrain()}else if(pvp)pub({away:0})});
 
 /* 조작: 드래그 · 키보드 */
-const down={};let drag=null;
+const down={};let drag=null;const phone=matchMedia('(max-width:699px),(max-height:560px)');
 /* 로블록스 모바일 방식: 손가락을 민 쪽으로 시점이 바로 따라 돌고, 떼면 그 자리에서 멈춘다.
    시점은 먼저 댄 손가락 하나만 담당하므로 다른 손가락이 닿아도 튀지 않는다 */
 $('gl').addEventListener('pointerdown',e=>{if(drag)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};$('gl').setPointerCapture(e.pointerId)});
 $('gl').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
-  if(state==='wiz'){dollA+=dx*.012;return}if(state!=='play'||gyro)return;const k=opt.look/100*rad;yaw-=dx*k;pitch=clamp(pitch-dy*k*.66,-1.3,1.3)});
+  if(state==='wiz'){dollA+=dx*.012;return}if(state!=='play'||gyro)return;const k=opt.look/100*rad*(phone.matches?1.4:1);yaw-=dx*k;pitch=clamp(pitch-dy*k*.66,-1.3,1.3)});
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>$('gl').addEventListener(n,e=>{if(drag?.id===e.pointerId)drag=null}));
 addEventListener('keydown',e=>{down[e.code]=1;if(e.key==='Escape')state==='pause'?$('res').click():pause()});
 addEventListener('keyup',e=>delete down[e.code]);addEventListener('blur',()=>{for(const k in down)delete down[k]});
 function size(){const w=innerWidth,h=innerHeight;gl.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?68:58;const v=$('cam');
   if(ar&&v.videoWidth){const k=Math.max(w/v.videoWidth,h/v.videoHeight),f=Math.max(v.videoWidth,v.videoHeight)*k/2/Math.tan(opt.fov*rad/2);cam.fov=2*Math.atan(h/2/f)/rad} // 실제 카메라 화각과 맞춰야 몬스터가 미끄러지지 않음
   cam.updateProjectionMatrix();pm.uniforms.h.value=h*gl.getPixelRatio()/(2*Math.tan(cam.fov*rad/2));const q=Math.tan(cam.fov*rad/2)/(w<h?.675:.554);wand.position.set(clamp(cam.aspect*.42,.2,.5)*q,-.36*q,-.8);wand.scale.setScalar((cam.aspect<1?.68:.9)*q)}
-addEventListener('resize',()=>{size();reRoll()});$('cam').addEventListener('loadedmetadata',size);$('cam').addEventListener('resize',size);size();
+addEventListener('resize',()=>{size();joyOff();reRoll()});$('cam').addEventListener('loadedmetadata',size);$('cam').addEventListener('resize',size);size();
 
 function hitMe(d){if(fly>0){mic('날아서 피했어요!',1.2);return false}const s=Math.min(shield,d);shield-=s;hp-=d-s;$('hurt').style.opacity=.8;setTimeout(()=>$('hurt').style.opacity=0,130);shake=.3;sfx('ouch');if(hp<=0){pvp?finish('lose'):gameOver();return true}}
 function shoot(f){const c=FOE[f.k].col,g=new T.Group(),a=f.g.position.clone(),b=V(0,-.25,0);g.add(M(BALL,flat(0xffffff),0,0,0,.07*f.s),M(BALL,flat(c,{transparent:true,opacity:.6}),0,0,0,.14*f.s));
@@ -919,7 +951,7 @@ async function enter(make){
     if(state!=='lobby'){q.close();return}
     room=q;ok=true;$('rm').hidden=false;$('rmC').textContent=q.code;$('rmL').textContent=onClaude()?'번호 복사':'초대하기';
     $('lbH').textContent=onClaude()?'친구에게 방 번호를 알려 주세요. 이 페이지에서는 친구도 초대를 받아 Claude에 로그인해야 해요.':'친구에게 방 번호나 초대 링크를 보내 주세요. 로그인은 필요 없어요.';
-    my={n:($('nick').value.trim()||'마법사').slice(0,10),lk:look,vs:null,...fresh()};pub({});lobby()
+    my={n:($('nick').value.trim()||'마법사').slice(0,10),lk:look,ver:VER,vs:null,...fresh()};pub({});lobby()
   }catch(e){lbErr(WHY[e.message]||WHY.net)}
   finally{busy=false;if(!ok){if(state==='lobby'){$('lbIn').hidden=false;$('lbOn').hidden=true}camOff();unlisten();voiceOff();ar=false;size()}}}
 $('lbNew').onclick=()=>enter(true);$('lbF').onsubmit=e=>{e.preventDefault();$('code').blur();enter(false)};
@@ -933,9 +965,9 @@ function lobby(){
   if(my.vs&&!my.g){const p=ps.find(p=>p.peer===my.vs);if(!p)pub({vs:null});else if(id&&p.presence.vm.vs===id&&p.presence.vm.rd===my.rd&&!p.presence.vm.over){match(p);return}}
   if(state!=='lobby')return;
   $('lbS').textContent=!room.connected()?'연결하고 있어요…':ps.length?'친구가 들어왔어요! 대전을 신청해 보세요.':`${my.n}, 준비 완료! 친구를 기다리고 있어요.`;
-  const rows=ps.map(p=>{const v=p.presence.vm;return[p.peer,nm(v),v.g?'busy':v.vs===id?'in':my.vs===p.peer?'out':'free']}),key=JSON.stringify(rows);if(key===shown)return;shown=key;
-  $('ppl').replaceChildren(...rows.map(([peer,n,st])=>{const li=document.createElement('li'),t=document.createElement('span'),m=document.createElement('small'),b=document.createElement('button');
-    t.textContent=n;m.textContent={busy:'대전 중이에요',in:'대전을 신청했어요!',out:'답을 기다리는 중',free:'대기 중'}[st];t.append(m);b.textContent={in:'받아주기',out:'취소',free:'대전 신청'}[st]||'';b.hidden=st==='busy';b.className=st==='in'?'hot':'';
+  const rows=ps.map(p=>{const v=p.presence.vm;return[p.peer,nm(v),v.g?'busy':v.vs===id?'in':my.vs===p.peer?'out':'free',v.ver===VER]}),key=JSON.stringify(rows);if(key===shown)return;shown=key;
+  $('ppl').replaceChildren(...rows.map(([peer,n,st,same])=>{const li=document.createElement('li'),t=document.createElement('span'),m=document.createElement('small'),b=document.createElement('button');
+    t.textContent=n;m.textContent={busy:'대전 중이에요',in:'대전을 신청했어요!',out:'답을 기다리는 중',free:'대기 중'}[st]+(same?'':' · 버전이 달라요. 두 사람 모두 새로고침하세요');t.append(m);b.textContent={in:'받아주기',out:'취소',free:'대전 신청'}[st]||'';b.hidden=st==='busy';b.className=st==='in'?'hot':'';
     b.onclick=()=>{audio();pub({vs:st==='out'?null:peer,...fresh()});shown='';lobby()};li.append(t,b);return li}))}
 function match(p){ // 한 판 시작
   start();const v=p.presence.vm;addFoe('wiz',false,v.lk);const f=foes[0];f.pvp=1;f.a=0;f.r=f.r0=ar?5.4:6.2;f.s=ar?1:1.5;f.hp=f.max=100;f.h=0;
@@ -1027,15 +1059,19 @@ function tick(now){
   gl.render(scene,cam)}
 function marks(){const W=innerWidth,H=innerHeight;for(const a of allies){const p=scr(a.g.position.clone().add(V(0,.62,0)));a.m.style.display=p.front?'':'none';a.m.style.transform=`translate(${p.x}px,${p.y}px)`}for(const f of foes){const p=scr(tmp.copy(f.g.position).add(V(0,(f.pvp?1.1:.85)*f.s,0)).clone()),inside=p.front&&p.x>10&&p.x<W-10&&p.y>0&&p.y<H;
   f.box.style.display=inside?'':'none';f.edge.style.display=inside?'none':'';f.barI.style.width=clamp(f.hp/f.max*100,0,100)+'%';
-  if(inside)f.m.style.transform=`translate(${clamp(p.x,62,W-62)}px,${Math.max(p.y,150)}px)`,f.m.style.zIndex=100-f.r*8|0;
+  if(inside)f.m.style.transform=`translate(${clamp(p.x,62,W-62)}px,${Math.max(p.y,!phone.matches?150:W>H?100:200)}px)`,f.m.style.zIndex=100-f.r*8|0;
   else{const l=tmp.copy(f.g.position).applyQuaternion(cam.quaternion.clone().invert()),a=Math.abs(l.x)<Math.abs(l.y)&&l.z<0?Math.atan2(-l.y,l.x):l.x<0?Math.PI:0;
-    const x=clamp(W/2+Math.cos(a)*W,28,W-28),y=clamp(H/2+Math.sin(a)*H,170,H-230);f.m.style.transform=`translate(${x}px,${y}px)`;f.edge.style.transform=`rotate(${a}rad)`}}}
-window.__g={cast,get v(){const e=new T.Euler().setFromQuaternion(cam.quaternion,'YXZ');return{yaw:+(e.y/rad).toFixed(1),pitch:+(e.x/rad).toFixed(1),roll:+(e.z/rad).toFixed(1),fov:+cam.fov.toFixed(1)}},get s(){return{state,ar,gyro,hp,score,wave,foes:foes.map(f=>[f.k,+f.r.toFixed(1),+f.a.toFixed(2),f.hp|0]),fx:fx.length,want}},skip(w){clear();wave=w-1;left=0;ready=0;nextWave()},heal(){hp=100},look(a){yaw=-a},hurt(n){hp-=n},get al(){return allies.map(a=>[a.k,a.m.textContent])},get fly(){return fly},get pv(){return pvp&&{name:pvp.name,ohp:pvp.f.hp,end:pvp.end,froz:pvp.froz>0,rd:my.rd}},rush(){ready=.01},get at(){return[+at.x.toFixed(2),+at.z.toFixed(2)]},get fp(){return foes.map(f=>[+f.g.position.x.toFixed(2),+f.g.position.z.toFixed(2)])},got,setLook,get look(){return look},vox,pack,unpack,funny,stretch,VOICE,babble,LIVE,get clips(){return Object.keys(clips)}};
+    const x=clamp(W/2+Math.cos(a)*W,28,W-28),y=clamp(H/2+Math.sin(a)*H,phone.matches?W>H?80:200:170,H-(phone.matches?W>H?170:230:230));f.m.style.transform=`translate(${x}px,${y}px)`;f.edge.style.transform=`rotate(${a}rad)`}}}
+window.__g={refresh,get ears(){return rec},cast,get v(){const e=new T.Euler().setFromQuaternion(cam.quaternion,'YXZ');return{yaw:+(e.y/rad).toFixed(1),pitch:+(e.x/rad).toFixed(1),roll:+(e.z/rad).toFixed(1),fov:+cam.fov.toFixed(1)}},get s(){return{state,ar,gyro,hp,score,wave,foes:foes.map(f=>[f.k,+f.r.toFixed(1),+f.a.toFixed(2),f.hp|0]),fx:fx.length,want}},skip(w){clear();wave=w-1;left=0;ready=0;nextWave()},heal(){hp=100},look(a){yaw=-a},hurt(n){hp-=n},get al(){return allies.map(a=>[a.k,a.m.textContent])},get fly(){return fly},get pv(){return pvp&&{name:pvp.name,ohp:pvp.f.hp,end:pvp.end,froz:pvp.froz>0,rd:my.rd}},rush(){ready=.01},get at(){return[+at.x.toFixed(2),+at.z.toFixed(2)]},get fp(){return foes.map(f=>[+f.g.position.x.toFixed(2),+f.g.position.z.toFixed(2)])},got,setLook,get look(){return look},vox,pack,unpack,funny,stretch,VOICE,babble,LIVE,get clips(){return Object.keys(clips)}};
 /* 어떤 버전인지 보여 주고, 공개 웹페이지에서는 기기에 남은 예전 화면이면 새로 받게 한다 */
-const VER='12월 24일-8',PUB='wolfmaster957.github.io/ar';
+const VER='12월 24일-9',PUB='wolfmaster957.github.io/ar';
 $('ver').textContent=`버전 ${VER} · `+(onClaude()?'Claude에서 연 화면':'로그인 없이 친구와 대전할 수 있어요');
 if(onClaude()){$('pubN').hidden=false;$('pubN').textContent=`로그인 없이 친구와 하려면 두 사람 모두 이 주소로 들어가세요: ${PUB}`}
-else if(location.protocol==='https:')fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(q=>q.ok?q.text():'').then(t=>{const v=t.match(/const VER='([^']+)'/)?.[1];if(!v||v===VER)return;const b=document.createElement('button');b.textContent='새 버전 받기';b.onclick=()=>location.replace(location.pathname+'?v='+Date.now()+location.hash);$('ver').replaceChildren(b)}).catch(()=>{});
+else if(location.protocol==='https:'){const check=()=>fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(q=>q.ok?q.text():'').then(t=>{const v=t.match(/const VER='([^']+)'/)?.[1];if(!v||v===VER)return;
+    const go=()=>location.replace(location.pathname+'?v='+Date.now()+location.hash);let tried=v;try{tried=sessionStorage.getItem('vm-up');sessionStorage.setItem('vm-up',v)}catch{}
+    if(state==='home'&&tried!==v){go();return}                                   // 시작 화면이면 묻지 않고 바로 새 버전으로
+    const b=document.createElement('button');b.textContent='새 버전 받기';b.onclick=go;$('ver').replaceChildren(b)}).catch(()=>{});
+  check();document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})}
 micIdle();world.visible=true;demo();if(/^#\d{6}$/.test(location.hash)){$('goV').click();$('code').value=location.hash.slice(1)} // 초대 링크로 들어온 경우
 requestAnimationFrame(tick);
 }
