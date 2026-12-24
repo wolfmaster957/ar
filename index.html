@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>목소리 마법사</title>
-<meta name="claude:search" content="목소리로 주문을 외쳐 몬스터를 막는 3D 마법 게임(음성인식 AR 게임, 웨이브 디펜스). 카메라로 내 방에 몬스터를 띄우는 AR 모드와 카메라 없이 노을 진 숲에서 하는 일반 모드가 있다. Fire, Ice, Electric, Heal, Water, Light, Spawn, Fly, Poison, Stone, Land 열한 가지 주문을 지어낸 마법 언어로 외치거나 버튼으로 쓰고, 주문책에서 발음을 연습한다. 두 사람이 방 번호로 만나 온라인 1대1 대전도 하고, 자기 마법사의 생김새를 꾸민다. Voice-controlled magic AR game.">
+<meta name="claude:search" content="목소리로 주문을 외쳐 몬스터를 막는 3D 마법 게임(음성인식 AR 게임, 웨이브 디펜스). 카메라로 내 방에 몬스터를 띄우는 AR 모드와 카메라 없이 노을 진 숲에서 하는 일반 모드가 있다. Fire, Ice, Electric, Heal, Water, Light, Spawn, Fly, Poison, Stone, Land 열한 가지 주문을 지어낸 마법 언어로 외쳐서 쓰고, 주문책에서 발음을 연습한다. 두 사람이 방 번호로 만나 온라인 1대1 대전도 하고, 자기 마법사의 생김새를 꾸민다. Voice-controlled magic AR game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Dokdo&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
 <style>
@@ -51,7 +51,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #mic span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #mic.on{background:var(--coral);color:#fff}
 #spells{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:5px;width:min(100%,880px)}
-#spells button{position:relative;height:62px;border-radius:14px;background:var(--c);color:var(--i);font:15px/1 Jua,"IBM Plex Sans KR",sans-serif;overflow:hidden;padding:6px 0 0;display:flex;flex-direction:column;align-items:center;gap:3px}
+#spells div{position:relative;height:62px;border-radius:14px;background:var(--c);color:var(--i);font:15px/1 Jua,"IBM Plex Sans KR",sans-serif;overflow:hidden;padding:6px 0 0;display:flex;flex-direction:column;align-items:center;gap:3px}
 #spells svg{width:28px;height:28px}
 #spells i{position:absolute;inset:auto 0 0;height:0;background:#0d3340bf}
 .scr{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;padding:calc(18px + var(--st)) max(18px,5vw) calc(18px + var(--sb))}
@@ -113,8 +113,8 @@ em{font-family:Dokdo,Jua,"IBM Plex Sans KR",sans-serif;font-style:normal;font-we
 .set span{font:15px/1.5 "IBM Plex Sans KR",sans-serif}
 .btn.sub{background:#ffffff22;color:var(--cream)}
 #hurt{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px var(--coral);opacity:0;transition:opacity .4s}
-@media(max-width:699px){.modes .wd{grid-column:1/-1}#spells{grid-template-columns:repeat(6,minmax(0,1fr))}#spells button{height:52px;font-size:13px}#spells svg{width:22px;height:22px}}
-@media(max-height:560px){#spells button{height:50px}#spells svg{width:20px;height:20px}#hint{font-size:16px;padding:4px 12px}.modes{margin-top:8px}#say{margin-top:8px}#home p{display:none}h1{font-size:44px}}
+@media(max-width:699px){.modes .wd{grid-column:1/-1}#spells{grid-template-columns:repeat(6,minmax(0,1fr))}#spells div{height:52px;font-size:13px}#spells svg{width:22px;height:22px}}
+@media(max-height:560px){#spells div{height:50px}#spells svg{width:20px;height:20px}#hint{font-size:16px;padding:4px 12px}.modes{margin-top:8px}#say{margin-top:8px}#home p{display:none}h1{font-size:44px}}
 @media(prefers-reduced-motion:reduce){#call.go{animation-timing-function:step-end}.dmg{animation-timing-function:step-end}}
 </style>
 </head>
@@ -262,8 +262,8 @@ const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 $('say').innerHTML = KEYS.map(k=>`<li style="--c:${SP[k].c};--i:${SP[k].i}">${icon(k)}<b>${SP[k].n} Spell</b><em>${SP[k].s}</em><span>${SP[k].say}</span></li>`).join('');
-$('spells').innerHTML = KEYS.map(k=>`<button id="sp-${k}" style="--c:${SP[k].c};--i:${SP[k].i}" aria-label="${SP[k].n} Spell">${icon(k)}${SP[k].n}<i></i></button>`).join('');
-KEYS.forEach(k=>$('sp-'+k).onclick=()=>cast(k));
+$('spells').innerHTML = KEYS.map(k=>`<div id="sp-${k}" style="--c:${SP[k].c};--i:${SP[k].i}">${icon(k)}${SP[k].n}<i></i></div>`).join('');
+// 아래 칸은 남은 쿨타임을 보여 주기만 한다. 마법은 목소리로만 나가고, 칸을 만지면 그대로 시점 돌리기가 된다
 
 /* ───────── 3D 준비 ───────── */
 const T=THREE, V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z), GY=-1.5;
@@ -532,7 +532,7 @@ sndIcon();$('snd').onclick=()=>{muted=!muted;store.set('vm-mute',muted?'1':'0');
 /* ───────── 음성인식 ───────── */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec,want=false,done={},micMsg=0,fails=0,startedAt=0;
 function mic(t,hold=2){$('micT').textContent=t;micMsg=hold}
-function micIdle(){$('mic').classList.toggle('on',want);$('micT').textContent=want?'듣고 있어요. 주문을 외치세요':SR?'마이크 켜기':'이 브라우저는 음성인식이 안 돼요. 버튼을 누르세요'}
+function micIdle(){$('mic').classList.toggle('on',want);$('micT').textContent=want?'듣고 있어요. 주문을 외치세요':SR?'마이크 켜기':'이 브라우저는 음성인식이 안 돼요. 사파리나 크롬에서 열어 주세요'}
 let train=null;
 /* 한 번 말할 때 마법은 하나만: 처음 알아들은 주문만 쓰고, 이어서 말했거나 뒤늦게 한꺼번에 도착한 주문은 버린다.
    잠깐(QUIET) 조용했다가 다시 말하면 새로 외친 것으로 본다. 주문 하나를 외치는 데 걸리는 시간(SPEAK)보다 빨리 온 주문은 밀려 있던 것이다 */
@@ -553,7 +553,7 @@ function listen(){
   if(!SR){micIdle();return}
   want=true;fails=0;if(!rec){rec=new SR();rec.lang='ko-KR';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=5;
     rec.onstart=()=>{done={};used={};dead={};txt={};startedAt=Date.now()};rec.onresult=e=>{fails=0;vox.ok=true;heard(e)};
-    rec.onerror=e=>{if(e.error==='audio-capture'&&vox.on){voiceOff('녹음해 둔 목소리로 바꿔 보낼게요');return}if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){want=false;micIdle();if(train){const k=train;train=null;stIdle(k);$('st-'+k).textContent='마이크를 쓸 수 없어요. 권한을 확인해 주세요'}mic(e.error==='audio-capture'?'마이크를 찾지 못했어요. 버튼으로 하세요':'마이크가 막혀 있어요. 버튼으로 하세요',6)}else if(e.error==='network'){fails+=3;mic('음성인식 서버에 연결하지 못했어요',4)}};
+    rec.onerror=e=>{if(e.error==='audio-capture'&&vox.on){voiceOff('녹음해 둔 목소리로 바꿔 보낼게요');return}if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){want=false;micIdle();if(train){const k=train;train=null;stIdle(k);$('st-'+k).textContent='마이크를 쓸 수 없어요. 권한을 확인해 주세요'}mic(e.error==='audio-capture'?'마이크를 찾지 못했어요. 연결을 확인해 주세요':'마이크가 막혀 있어요. 권한을 허용한 뒤 여기를 누르세요',6)}else if(e.error==='network'){fails+=3;mic('음성인식 서버에 연결하지 못했어요',4)}};
     rec.onend=()=>{if(!want)return;if(Date.now()-startedAt<800)fails++;if(fails>4&&vox.on){voiceOff('녹음해 둔 목소리로 바꿔 보낼게요');fails=0}if(fails>8){want=false;micIdle();mic('음성인식이 멈췄어요. 눌러서 다시 켜세요',8);return}setTimeout(()=>{if(want)try{rec.start()}catch{}},fails?600:120)}}
   try{rec.start()}catch{} micIdle()}
 function unlisten(){want=false;try{rec?.abort()}catch{}micIdle()}
@@ -743,12 +743,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(pvp)pub
 /* 조작: 드래그 · 키보드 */
 const down={};let drag=null;
 /* 로블록스 모바일 방식: 손가락을 민 쪽으로 시점이 바로 따라 돌고, 떼면 그 자리에서 멈춘다.
-   시점은 먼저 댄 손가락 하나만 담당하므로 다른 손가락으로 마법 버튼을 눌러도 튀지 않는다 */
+   시점은 먼저 댄 손가락 하나만 담당하므로 다른 손가락이 닿아도 튀지 않는다 */
 $('gl').addEventListener('pointerdown',e=>{if(drag)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};$('gl').setPointerCapture(e.pointerId)});
 $('gl').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
   if(state==='wiz'){dollA+=dx*.012;return}if(state!=='play'||gyro)return;const k=opt.look/100*rad;yaw-=dx*k;pitch=clamp(pitch-dy*k*.66,-1.3,1.3)});
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>$('gl').addEventListener(n,e=>{if(drag?.id===e.pointerId)drag=null}));
-addEventListener('keydown',e=>{down[e.key]=1;if(e.key==='Escape')state==='pause'?$('res').click():pause();const i='1234567890-'.indexOf(e.key);if(KEYS[i]&&!e.repeat)cast(KEYS[i])});
+addEventListener('keydown',e=>{down[e.key]=1;if(e.key==='Escape')state==='pause'?$('res').click():pause()});
 addEventListener('keyup',e=>delete down[e.key]);addEventListener('blur',()=>{for(const k in down)delete down[k]});
 function size(){const w=innerWidth,h=innerHeight;gl.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?68:58;const v=$('cam');
   if(ar&&v.videoWidth){const k=Math.max(w/v.videoWidth,h/v.videoHeight),f=Math.max(v.videoWidth,v.videoHeight)*k/2/Math.tan(opt.fov*rad/2);cam.fov=2*Math.atan(h/2/f)/rad} // 실제 카메라 화각과 맞춰야 몬스터가 미끄러지지 않음
@@ -979,7 +979,7 @@ function marks(){const W=innerWidth,H=innerHeight;for(const a of allies){const p
     const x=clamp(W/2+Math.cos(a)*W,28,W-28),y=clamp(H/2+Math.sin(a)*H,170,H-230);f.m.style.transform=`translate(${x}px,${y}px)`;f.edge.style.transform=`rotate(${a}rad)`}}}
 window.__g={cast,get v(){const e=new T.Euler().setFromQuaternion(cam.quaternion,'YXZ');return{yaw:+(e.y/rad).toFixed(1),pitch:+(e.x/rad).toFixed(1),roll:+(e.z/rad).toFixed(1),fov:+cam.fov.toFixed(1)}},get s(){return{state,ar,gyro,hp,score,wave,foes:foes.map(f=>[f.k,+f.r.toFixed(1),+f.a.toFixed(2),f.hp|0]),fx:fx.length,want}},skip(w){clear();wave=w-1;left=0;ready=0;nextWave()},heal(){hp=100},look(a){yaw=-a},hurt(n){hp-=n},get al(){return allies.map(a=>[a.k,a.m.textContent])},get fly(){return fly},get pv(){return pvp&&{name:pvp.name,ohp:pvp.f.hp,end:pvp.end,froz:pvp.froz>0,rd:my.rd}},rush(){ready=.01},setLook,get look(){return look},vox,pack,unpack,funny,VOICE,babble,LIVE,get clips(){return Object.keys(clips)}};
 /* 어떤 버전인지 보여 주고, 공개 웹페이지에서는 기기에 남은 예전 화면이면 새로 받게 한다 */
-const VER='12월 24일-5',PUB='wolfmaster957.github.io/ar';
+const VER='12월 24일-6',PUB='wolfmaster957.github.io/ar';
 $('ver').textContent=`버전 ${VER} · `+(onClaude()?'Claude에서 연 화면':'로그인 없이 친구와 대전할 수 있어요');
 if(onClaude()){$('pubN').hidden=false;$('pubN').textContent=`로그인 없이 친구와 하려면 두 사람 모두 이 주소로 들어가세요: ${PUB}`}
 else if(location.protocol==='https:')fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(q=>q.ok?q.text():'').then(t=>{const v=t.match(/const VER='([^']+)'/)?.[1];if(!v||v===VER)return;const b=document.createElement('button');b.textContent='새 버전 받기';b.onclick=()=>location.replace(location.pathname+'?v='+Date.now()+location.hash);$('ver').replaceChildren(b)}).catch(()=>{});
