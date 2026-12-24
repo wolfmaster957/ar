@@ -170,11 +170,6 @@ em{font-family:Dokdo,Jua,"IBM Plex Sans KR",sans-serif;font-style:normal;font-we
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script>
 {
-/* ───────── 온라인 대전 설정 ─────────
-   Firebase Realtime Database 주소를 따옴표 안에 넣으면 로그인 없는 방 번호 대전이 켜집니다. (만드는 방법은 README.md)
-   예: 'https://내프로젝트-default-rtdb.asia-southeast1.firebasedatabase.app' */
-const FIREBASE_URL = '';
-
 /* ───────── 마법 데이터: 수치를 바꾸면 밸런스가 바뀝니다 ───────── */
 /* n 이름 · s 마법 문자 · say 발음 · alt 음성인식이 받아 적을 만한 표기들 */
 const SP = {
@@ -620,7 +615,7 @@ function stepGame(dt){
 let hintK='';
 
 /* ───────── 온라인 1대1 대전 ─────────
-   각자 자기 상태 전체(vm)를 같은 방 번호의 상대에게 알린다. 연결(room)은 두 가지: 공개 웹페이지에서는 Firebase, claude.ai에서는 Claude의 실시간 연결.
+   각자 자기 상태 전체(vm)를 같은 방 번호의 상대에게 알린다. 연결(room)은 두 가지: 공개 웹페이지에서는 기기끼리 직접(PeerJS), claude.ai에서는 Claude의 실시간 연결.
    순간 메시지가 아니라 '현재 상태'라서 한두 번 빠져도 괜찮다.
    체력은 맞는 쪽이 계산한다: 상대 기록 c의 새 주문을 보면 날아오는 효과를 보여 주고, 맞으면 내 체력을 깎는다.
    vm = {n 이름, vs 대전 신청한 상대 peer, rd 판 번호, g 대전 중, hp, sh, fly, c:[[번호,주문,이름,친구종류]…], over 짐, win 이김, away} */
@@ -636,38 +631,43 @@ function leaveRoom(){pvp=null;$('frost').style.opacity=$('blind').style.opacity=
 const wait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Error('net')),ms))]);
 const newCode=()=>String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);
 const onClaude=()=>!!window.claude?.use;
-/* 연결 1: Firebase. rooms/<방 번호>/a, b 두 자리에 각자 상태를 JSON 글자로 써 둔다. 나가거나 끊기면 서버가 자리를 지운다 */
+/* 연결 1: 두 기기를 직접 잇는다(WebRTC). 서로를 찾을 때만 PeerJS의 무료 공용 서버를 쓰고, 게임 내용은 기기끼리 바로 오간다.
+   방을 만든 쪽이 방 번호로 된 이름을 등록하고, 들어오는 쪽이 그 이름으로 연결한다. 끊기면 들어온 쪽이 다시 연결한다 */
+const PEER_OPTS={};
 const script=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=()=>{e.remove();no(Error('net'))};document.head.append(e)});
 let sdk=null;
-async function fireDb(){
-  sdk??=(async()=>{const u='https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-';await script(u+'app-compat.js');await script(u+'database-compat.js');return firebase.initializeApp({databaseURL:FIREBASE_URL}).database()})().catch(e=>{sdk=null;throw e});
-  return sdk}
-async function fireRoom(code,make,changed){
-  if(!FIREBASE_URL)throw Error('setup');
-  const db=await wait(fireDb(),15000);db.goOnline();
-  const id=[...crypto.getRandomValues(new Uint8Array(9))].map(b=>b.toString(36)).join('').slice(0,20),NOW=firebase.database.ServerValue.TIMESTAMP;
-  let ref,skew=0,data={},mine={vm:null},on=false,dead=false,timer=0,last=0;
-  const live=v=>v&&v.t>Date.now()+skew-60000;
-  skew=(await wait(db.ref('.info/serverTimeOffset').once('value'),10000)).val()||0;
-  if(make)code=newCode();
-  let slot='';
-  for(let i=0;i<5&&!slot;i++){
-    ref=db.ref('rooms/'+code);const v=(await wait(ref.once('value'),10000)).val()||{},used=['a','b'].filter(k=>live(v[k]));
-    if(make&&used.length){code=newCode();continue}
-    if(!make&&!used.length)throw Error('none');if(used.length>1)throw Error('full');
-    const want=used[0]==='a'?'b':'a';
-    const t=await wait(ref.child(want).transaction(c=>live(c)?undefined:{id,t:NOW,vm:'{}'}),10000);if(t.committed)slot=want}
-  if(!slot)throw Error('full');
-  const seat=ref.child(slot),info=db.ref('.info/connected');
-  const write=()=>{timer=0;last=Date.now();if(!dead)seat.set({id,t:NOW,vm:JSON.stringify(mine.vm||{})}).catch(()=>{})};
-  const soon=()=>{if(!timer&&!dead)timer=setTimeout(write,Math.max(0,90-(Date.now()-last)))};     // 1초에 11번까지만 보냄
-  const arm=s=>{on=!!s.val();if(on&&!dead){seat.onDisconnect().remove().catch(()=>{});write()}changed()};
-  const see=s=>{const v=s.val()||{},o={};for(const k of ['a','b'])if(k!==slot&&live(v[k]))try{const vm=JSON.parse(v[k].vm);if(vm&&vm.n)o[v[k].id]=vm}catch{}data=o;changed()};
-  info.on('value',arm);ref.on('value',see,()=>{on=false;changed()});const beat=setInterval(write,20000);
-  return{code,connected:()=>on,
-    peers:()=>[{peer:id,sameTab:true,kind:'viewer',presence:mine},...Object.keys(data).map(k=>({peer:k,sameTab:false,kind:'viewer',presence:{vm:data[k]}}))],
+const opened=id=>new Promise((ok,no)=>{const p=id?new Peer(id,PEER_OPTS):new Peer(PEER_OPTS);const t=setTimeout(()=>{p.destroy();no(Error('net'))},12000);
+  p.once('open',()=>{clearTimeout(t);ok(p)});p.once('error',e=>{clearTimeout(t);p.destroy();no(Error(e.type==='unavailable-id'?'used':'net'))})});
+async function peerRoom(code,make,changed){
+  sdk??=script('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js').catch(e=>{sdk=null;throw e});await wait(sdk,15000);
+  const host=c=>'voice-magic-ar-'+c,id=[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  let peer=null;
+  if(make)for(let i=0;!peer;i++){code=newCode();try{peer=await opened(host(code))}catch(e){if(e.message!=='used'||i>4)throw Error('net')}}
+  else peer=await opened();
+  let conn=null,them='',vm=null,mine={vm:null},heard=0,dead=false,timer=0,last=0,retry=0;
+  const send=()=>{timer=0;last=Date.now();if(conn?.open)try{conn.send(JSON.stringify({vm:mine.vm}))}catch{}};
+  const soon=()=>{if(!timer&&!dead)timer=setTimeout(send,Math.max(0,50-(Date.now()-last)))};   // 1초에 20번까지만 보냄
+  const drop=c=>{if(c!==conn)return;conn=null;vm=null;retry=Date.now()+1500;changed()};
+  const use=(c,who)=>{const old=conn;conn=c;them=who;heard=Date.now();if(old&&old!==c)old.close();
+    c.on('data',d=>{if(c!==conn)return;heard=Date.now();if(typeof d!=='string'||d.length>3000)return;try{const m=JSON.parse(d);if(m.bye){c.close();drop(c);return}vm=m.vm&&typeof m.vm==='object'&&m.vm.n?m.vm:null;changed()}catch{}});
+    c.on('close',()=>drop(c));c.on('error',()=>drop(c));send();changed()};
+  const dial=()=>new Promise((ok,no)=>{const c=peer.connect(host(code),{reliable:true,serialization:'raw',metadata:{id}});let done=false;
+    const end=e=>{if(done)return;done=true;clearTimeout(t);peer.off('error',bad);if(e){c.close();no(e)}else ok()};
+    const bad=e=>end(Error(e.type==='peer-unavailable'?'none':'net')),t=setTimeout(()=>end(Error('p2p')),15000);peer.on('error',bad);
+    c.on('data',d=>{if(done)return;if(d==='full')end(Error('full'));else if(d==='ok'){use(c,'host');end()}});c.on('close',()=>end(Error('p2p')))});
+  if(make)peer.on('connection',c=>{const who=String(c.metadata?.id||'').slice(0,20);
+    c.on('open',()=>{if(dead||!who||conn?.open&&them!==who&&Date.now()-heard<8000){c.send('full');setTimeout(()=>c.close(),800);return}c.send('ok');use(c,who)})});
+  else try{await dial()}catch(e){peer.destroy();throw e}
+  peer.on('error',()=>{});peer.on('disconnected',()=>{if(!dead)setTimeout(()=>{if(!dead&&!peer.destroyed&&peer.disconnected)peer.reconnect()},1500)});
+  let dialing=false;const beat=setInterval(()=>{
+    if(conn){send();if(Date.now()-heard>8000){const c=conn;drop(c);c.close()}}
+    else if(!make&&!dialing&&Date.now()>retry&&!peer.disconnected&&!peer.destroyed){dialing=true;dial().catch(()=>{retry=Date.now()+3000}).finally(()=>dialing=false)}},1000);
+  const me=make?'host':id;
+  const bye=()=>{if(conn?.open)try{conn.send('{"bye":1}')}catch{}};addEventListener('pagehide',bye);
+  return{code,connected:()=>!peer.destroyed&&(make||!!conn),
+    peers:()=>[{peer:me,sameTab:true,kind:'viewer',presence:mine},...(vm?[{peer:them,sameTab:false,kind:'viewer',presence:{vm}}]:[])],
     async presence(p){mine=p;soon()},
-    close(){dead=true;clearTimeout(timer);clearInterval(beat);info.off('value',arm);ref.off('value',see);seat.onDisconnect().cancel().catch(()=>{});seat.remove().catch(()=>{}).then(()=>{if(!room)db.goOffline()})}}}
+    close(){dead=true;clearTimeout(timer);clearInterval(beat);removeEventListener('pagehide',bye);bye();setTimeout(()=>peer.destroy(),300)}}}
 /* 연결 2: claude.ai에서 열었을 때. 모두가 한 공간에 있으므로 방 번호가 같은 사람만 추린다 */
 let cl=null;
 async function claudeRoom(code,make,changed){
@@ -676,7 +676,7 @@ async function claudeRoom(code,make,changed){
   const same=()=>q.peers().filter(p=>p.sameTab||p.presence.vm?.code===code),un=[q.onPeers(()=>changed(),()=>changed()),q.onConnection(()=>changed(),()=>{})];
   if(!make){for(let i=0;i<20&&!same().some(p=>!p.sameTab);i++)await new Promise(k=>setTimeout(k,200));const n=same().filter(p=>!p.sameTab).length;if(n!==1){un.forEach(f=>f());throw Error(n?'full':'none')}}
   return{code,connected:()=>q.connected(),peers:same,presence:p=>q.presence({vm:{...p.vm,code}}),close(){un.forEach(f=>f());q.presence({vm:null}).catch(()=>{})}}}
-const WHY={setup:'온라인 대전이 아직 준비되지 않았어요. index.html의 FIREBASE_URL에 데이터베이스 주소를 넣어야 해요.',none:'그런 방이 없어요. 번호를 다시 확인해 주세요.',full:'이미 두 명이 들어간 방이에요.',net:'인터넷 연결이 안 돼요. 잠시 뒤에 다시 해 보세요.',claude:'여기서는 온라인에 연결할 수 없어요. 초대받은 계정으로 Claude에 로그인한 브라우저에서 열어 주세요.'};
+const WHY={p2p:'친구의 기기와 연결하지 못했어요. 두 사람 모두 다른 와이파이나 모바일 데이터로 바꿔 보세요.',none:'그런 방이 없어요. 번호를 다시 확인해 주세요.',full:'이미 두 명이 들어간 방이에요.',net:'인터넷 연결이 안 돼요. 잠시 뒤에 다시 해 보세요.',claude:'여기서는 온라인에 연결할 수 없어요. 초대받은 계정으로 Claude에 로그인한 브라우저에서 열어 주세요.'};
 const lbErr=t=>{$('lbE').textContent=t};
 async function enter(make){
   if(busy)return;const wantAR=$('mdA').checked,want6=$('code').value.trim();lbErr('');
@@ -689,7 +689,7 @@ async function enter(make){
     if(wantAR)try{await camOn()}catch{lbErr('카메라를 켤 수 없어요. “그냥 하기”로 바꿔서 들어가 보세요.');return}
     ar=wantAR;gyro=false;size();
     $('lbIn').hidden=true;$('lbOn').hidden=false;$('rm').hidden=true;$('ppl').replaceChildren();$('lbH').textContent='';$('lbS').textContent='연결하고 있어요…';shown='';
-    const q=await (onClaude()?claudeRoom:fireRoom)(want6,make,lobby);
+    const q=await (onClaude()?claudeRoom:peerRoom)(want6,make,lobby);
     if(state!=='lobby'){q.close();return}
     room=q;ok=true;$('rm').hidden=false;$('rmC').textContent=q.code;$('rmL').textContent=onClaude()?'번호 복사':'초대하기';
     $('lbH').textContent=onClaude()?'친구에게 방 번호를 알려 주세요. 이 페이지에서는 친구도 초대를 받아 Claude에 로그인해야 해요.':'친구에게 방 번호나 초대 링크를 보내 주세요. 로그인은 필요 없어요.';
