@@ -74,7 +74,8 @@ em{font-family:Dokdo,Jua,"IBM Plex Sans KR",sans-serif;font-style:normal;font-we
 .modes .wd{background:#2f7f8c;color:#fff}
 #wiz{padding:0;overflow:hidden;pointer-events:none;justify-content:space-between}#wiz .hd{padding:calc(14px + var(--st)) 16px 0;text-shadow:0 2px 6px #0d3340}#wiz button{pointer-events:auto}
 #wzP{pointer-events:auto;height:54%;overflow-y:auto;background:#0d3340f2;border-radius:26px 26px 0 0;padding:16px 16px calc(20px + var(--sb))}
-#wzP h3{font:18px/1.2 Jua,"IBM Plex Sans KR",sans-serif;margin:16px 0 8px}#wzP .op{display:flex;flex-wrap:wrap;gap:8px}
+.mk.wz>div{background:none;padding:0}.mk.wz .nn,#wzN{font:26px/1.15 Jua,"IBM Plex Sans KR",sans-serif;color:#ffe08a;text-shadow:0 0 5px #0d3340,0 0 5px #0d3340,0 2px 3px #0d3340,0 0 2px #0d3340}.mk.wz .bar{height:8px;width:120px;margin:4px auto 0;background:#0d3340d0;border:1px solid #0d3340}
+#wzN{position:absolute;left:0;top:0;white-space:nowrap;pointer-events:none}#wzP h3{font:18px/1.2 Jua,"IBM Plex Sans KR",sans-serif;margin:16px 0 8px}#wzP .op{display:flex;flex-wrap:wrap;gap:8px}
 #wzP .op button{height:46px;padding:0 15px;border-radius:14px;background:#ffffff1f;font:18px Jua,"IBM Plex Sans KR",sans-serif}#wzP .op button[aria-pressed=true]{background:var(--cream);color:#0d3340}
 #wzP .op .sw{width:46px;padding:0;border-radius:50%;background:var(--c)!important;box-shadow:inset 0 0 0 2px #ffffff40}#wzP .op .sw[aria-pressed=true]{box-shadow:0 0 0 3px #0d3340,0 0 0 7px var(--cream)}#vxR{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px}#vxR p{margin:0;flex:1 1 240px;font-size:15px}#vxR .btn{font-size:18px;min-height:46px;padding:8px 16px}#wzR{font-size:19px;min-height:46px;padding:6px 16px}#lbW{margin-top:14px;font-size:19px;min-height:46px;padding:8px 18px}
 @media(orientation:landscape){#wzP{position:absolute;right:0;top:0;bottom:0;height:auto;width:min(54%,560px);border-radius:26px 0 0 26px;padding-top:calc(84px + var(--st))}#wiz .hd{position:relative;z-index:1}}
@@ -164,7 +165,7 @@ em{font-family:Dokdo,Jua,"IBM Plex Sans KR",sans-serif;font-style:normal;font-we
 <p>연습을 누르고 주문을 세 번쯤 말해 두면, 내 발음을 기억해서 게임에서 더 잘 알아들어요.<br>녹음을 누르고 주문을 한 번 외치면, 대전에서 그 주문이 성공할 때 내 목소리가 상대에게 들려요.</p>
 <ul id="list"></ul><button class="btn sub" id="forget">기억한 발음과 녹음 지우기</button></div>
 <div id="wiz" class="scr" hidden><div class="hd"><h2>마법사 꾸미기</h2><button class="btn" id="wzX">완료</button></div>
-<div id="wzP"><button class="btn sub" id="wzR">아무거나 골라 주기</button><div id="wzL"></div></div></div>
+<div id="wzN"></div><div id="wzP"><button class="btn sub" id="wzR">아무거나 골라 주기</button><div id="wzL"></div></div></div>
 <div id="lobby" class="scr" hidden><div class="hd"><h2>대전 대기실</h2><button class="btn" id="lbX">나가기</button></div>
 <div id="lbIn"><p>목소리로 주문을 외쳐 상대 마법사의 체력을 먼저 없애면 이겨요.</p>
 <label class="fld">내 이름<input id="nick" maxlength="10" autocomplete="off"></label>
@@ -243,7 +244,15 @@ function guess(text){
   return best}
 const PASS=.6,EARLY=.82,HARD={elec:.92,light:.8,heal:.68,spawn:.68}; // 합격 점수: 말이 끝났을 때 / 말하는 도중 / 평소 말과 헷갈리기 쉬운 주문
 function matchSpell(alts,early){let b=null;for(const a of alts){const g=guess(a);if(g.v>=Math.max(HARD[g.k]||PASS,early?EARLY:0)&&g.v-g.second>.04&&(!b||g.v>b.v))b={...g,text:a}}return b}
-window.__m={guess,matchSpell,sound};
+/* 여러 주문을 이어서 말했으면 맨 처음 주문만 찾는다. 앞에서부터 한 글자씩 늘려 보며 가장 먼저 주문이 되는 곳을 고른다 */
+function head(t){let b=null;for(let e=2;e<=Math.min(t.length,26);e++){const p=t.slice(0,e),g=guess(p),ok=g.v>=(HARD[g.k]||PASS)&&g.v-g.second>.04;
+  if(b){if(g.k===b.k&&g.v>b.v)b={...g,text:p};else if(e-b.text.length>2)break}else if(ok)b={...g,text:p}}return b}
+function firstSpell(alts,early){
+  const w=matchSpell(alts,early);
+  for(const a of alts.slice(0,3)){if(a.length<6)continue;const h=head(a);if(!h||w&&h.k===w.k&&(h.k!=='spawn'||h.name===w.name))continue;
+    const rest=a.slice(h.text.length);if(rest.length>1&&(head(rest)||!w&&h.v>=EARLY))return h}
+  return w}
+window.__m={guess,matchSpell,firstSpell,sound};
 
 const $ = id=>document.getElementById(id), R=Math.random, rr=(a,b)=>a+R()*(b-a), pick=a=>a[R()*a.length|0], clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const icon = k=>{const s=SP[k];return `<svg viewBox="0 0 24 24" aria-hidden="true">${s.p?`<path d="${s.p}" fill="currentColor" fill-rule="evenodd"/>`:`<path d="${s.l}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>`}</svg>`};
@@ -493,11 +502,12 @@ function stepAllies(dt){for(const a of allies.slice()){a.t-=dt;if(a.t<=0){gone(a
   const f=foes.filter(f=>f.born>=1).sort((x,y)=>x.g.position.distanceTo(a.g.position)-y.g.position.distanceTo(a.g.position))[0];if(!f)continue;a.face=f.g.position;
   if(a.cd<=0){a.cd=1.7;a.hop=1;const g=new T.Group(),o=a.g.position.clone(),e=f.g.position.clone(),c=FOE[a.k].col;g.add(M(BALL,flat(0xffffff),0,0,0,.07),M(BALL,flat(c,{transparent:true,opacity:.6}),0,0,0,.13));
     addFx(g,.45,k=>{if(foes.includes(f))e.copy(f.g.position);g.position.lerpVectors(o,e,k);g.position.y+=Math.sin(k*3.14)*.4;puff(g.position,{n:2,c,sp:.3,life:.35,s:.2})},()=>{puff(e,{n:16,c,sp:2,life:.4,s:.25});hurt(f,FOE[a.k].ally,.4)})}}}
+const GAP=100;let castAt=-GAP;                            // 어떤 마법이든 쓰고 나면 0.1초 동안은 다른 마법을 못 씀
 function cast(k,voice,name){
-  if(state!=='play'||ready>0)return false;
+  if(state!=='play'||ready>0||performance.now()-castAt<GAP)return false;
   if(cds[k]>0){if(!(voice&&SP[k].cd-cds[k]<1.4))mic(`${SP[k].n}은(는) ${Math.ceil(cds[k])}초 뒤에`);return false}
   if(pvp&&pvp.froz>0){mic('얼어서 주문을 못 외워요!',1);return false}
-  cds[k]=SP[k].cd*(pvp&&(k==='heal'||k==='fly')?1.4:1);const c=$('call');c.innerHTML=`<em></em><small>${SP[k].n} Spell</small>`;c.firstChild.textContent=k==='spawn'?(name||'')+'MㅏTRㄹㄱ':SP[k].s;c.style.color=ink(k);c.classList.remove('go');void c.offsetWidth;c.classList.add('go');
+  castAt=performance.now();cds[k]=SP[k].cd*(pvp&&(k==='heal'||k==='fly')?1.4:1);const c=$('call');c.innerHTML=`<em></em><small>${SP[k].n} Spell</small>`;c.firstChild.textContent=k==='spawn'?(name||'')+'MㅏTRㄹㄱ':SP[k].s;c.style.color=ink(k);c.classList.remove('go');void c.offsetWidth;c.classList.add('go');
   gem.material.color.set(SP[k].c);swing=1;MAGIC[k](name);if(pvp)sent(k,name);return true}
 
 /* ───────── 소리 ───────── */
@@ -522,18 +532,25 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec,want=f
 function mic(t,hold=2){$('micT').textContent=t;micMsg=hold}
 function micIdle(){$('mic').classList.toggle('on',want);$('micT').textContent=want?'듣고 있어요. 주문을 외치세요':SR?'마이크 켜기':'이 브라우저는 음성인식이 안 돼요. 버튼을 누르세요'}
 let train=null;
+/* 한 번 말할 때 마법은 하나만: 처음 알아들은 주문만 쓰고, 이어서 말했거나 뒤늦게 한꺼번에 도착한 주문은 버린다.
+   잠깐(QUIET) 조용했다가 다시 말하면 새로 외친 것으로 본다. 주문 하나를 외치는 데 걸리는 시간(SPEAK)보다 빨리 온 주문은 밀려 있던 것이다 */
+const QUIET=700,SPEAK=900;let used={},dead={},txt={},heardAt=0,spellAt=-1e9;
 function heard(e){
+  const now=performance.now(),quiet=now-heardAt>QUIET;heardAt=now;let one=false;
   for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i],alts=[...r].map(a=>a.transcript);
     if(train){if(alts[0].trim())learn(alts,r.isFinal);continue}
-    const from=done[i]||0,rest=alts.map(a=>strip(a).slice(from)).filter(Boolean),m=rest.length&&matchSpell(rest,!r.isFinal); // 이미 쓴 앞부분은 건너뜀
-    const s=alts[0].trim();
-    if(m&&pvp&&m.k===vox.echo&&Date.now()<vox.until){done[i]=from+m.text.length;mic('상대 목소리예요',1)} // 스피커로 들린 상대의 주문에 내 마법이 나가지 않게
-    else if(m){done[i]=from+m.text.length;if(cast(m.k,true,m.name)&&pvp)sendVoice(m.k);mic(`“${s.slice(-14)}” ${SP[m.k].n}`)}
+    const s=alts[0].trim(),all=strip(s),old=txt[i-1];txt[i]=all;
+    if(one)dead[i]=1;if(dead[i])continue;
+    if(used[i]&&(r.isFinal||!quiet)){done[i]=Math.max(done[i],all.length);continue}
+    const from=done[i]||(old&&all.length>old.length&&all.startsWith(old)?old.length:0),rest=alts.map(a=>strip(a).slice(from)).filter(Boolean),m=rest.length&&firstSpell(rest,!r.isFinal); // 이미 쓴 앞부분은 건너뜀
+    if(m&&pvp&&m.k===vox.echo&&Date.now()<vox.until){done[i]=all.length;used[i]=1;mic('상대 목소리예요',1)} // 스피커로 들린 상대의 주문에 내 마법이 나가지 않게
+    else if(m&&now-spellAt<SPEAK){dead[i]=1;mic('주문은 한 번에 하나씩 외쳐요',1.5)}
+    else if(m){done[i]=all.length;used[i]=1;one=true;spellAt=now;mic(`“${s.slice(-14)}” ${SP[m.k].n}`);if(cast(m.k,true,m.name)&&pvp)sendVoice(m.k)}
     else if(s&&!(r.isFinal&&from)){const g=guess(s);mic(`“${s.slice(-14)}”`+(r.isFinal?g.v>.4?` ${SP[g.k].n}과 비슷해요. 다시!`:' 모르는 주문이에요':''),2.5)}}}
 function listen(){
   if(!SR){micIdle();return}
   want=true;fails=0;if(!rec){rec=new SR();rec.lang='ko-KR';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=5;
-    rec.onstart=()=>{done={};startedAt=Date.now()};rec.onresult=e=>{fails=0;vox.ok=true;heard(e)};
+    rec.onstart=()=>{done={};used={};dead={};txt={};startedAt=Date.now()};rec.onresult=e=>{fails=0;vox.ok=true;heard(e)};
     rec.onerror=e=>{if(e.error==='audio-capture'&&vox.on){voiceOff('녹음해 둔 목소리로 바꿔 보낼게요');return}if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){want=false;micIdle();if(train){const k=train;train=null;stIdle(k);$('st-'+k).textContent='마이크를 쓸 수 없어요. 권한을 확인해 주세요'}mic(e.error==='audio-capture'?'마이크를 찾지 못했어요. 버튼으로 하세요':'마이크가 막혀 있어요. 버튼으로 하세요',6)}else if(e.error==='network'){fails+=3;mic('음성인식 서버에 연결하지 못했어요',4)}};
     rec.onend=()=>{if(!want)return;if(Date.now()-startedAt<800)fails++;if(fails>4&&vox.on){voiceOff('녹음해 둔 목소리로 바꿔 보낼게요');fails=0}if(fails>8){want=false;micIdle();mic('음성인식이 멈췄어요. 눌러서 다시 켜세요',8);return}setTimeout(()=>{if(want)try{rec.start()}catch{}},fails?600:120)}}
   try{rec.start()}catch{} micIdle()}
@@ -709,14 +726,14 @@ $('wzL').innerHTML=PART.map(([n,o],i)=>`<h3 id="wh${i}">${n}</h3><div class="op"
 function setLook(l){look=clean(l);store.set('vm-wiz',JSON.stringify(look));wizUI();redoll(true);gem.material.color.set(PAL[look[9]][1])}
 $('wzL').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=[...look];l[b.dataset.i]=+b.dataset.o;setLook(l)};
 $('wzR').onclick=()=>{audio();sfx('pop');setLook(PART.map(([,o])=>R()*o.length|0))};
-function openWiz(from){wizFrom=from;clear();dollA=-.3;show('wiz');wizUI();redoll()}
+function openWiz(from){wizFrom=from;clear();dollA=-.3;show('wiz');wizUI();redoll();$('wzN').textContent=$('nick').value.trim()||'마법사'}
 $('goW').onclick=()=>openWiz('home');$('lbW').onclick=()=>openWiz('lobby');$('wzX').onclick=()=>{const l=wizFrom==='lobby';home();if(l)$('goV').click()};
 gem.material.color.set(PAL[look[9]][1]);
 function stepDoll(dt){ // 고르는 칸을 피해 빈 곳 한가운데에 세움
-  const wide=innerWidth>innerHeight,pw=wide?$('wzP').offsetWidth/innerWidth:0,ph=wide?0:$('wzP').offsetHeight/innerHeight,d=2.2,H=2*d*Math.tan(cam.fov*rad/2),free=wide?.74:1-ph-.09;
-  const s=Math.min(free*H*.86/1.75,(1-pw)*H*cam.aspect*.8/1.15),x=-pw*H*cam.aspect/2,y=wide?-.05*H:(ph-.09)*H/2;
+  const wide=innerWidth>innerHeight,pw=wide?$('wzP').offsetWidth/innerWidth:0,ph=wide?0:$('wzP').offsetHeight/innerHeight,d=2.2,H=2*d*Math.tan(cam.fov*rad/2),free=wide?.74:1-ph-.14;
+  const s=Math.min(free*H*.86/1.75,(1-pw)*H*cam.aspect*.8/1.15),x=-pw*H*cam.aspect/2,y=wide?-.05*H:(ph-.14)*H/2;
   doll.userData.pop=Math.max(0,doll.userData.pop-dt*4);const q=s*(1+Math.sin(doll.userData.pop*3.14)*.07);
-  doll.position.set(x,y-.26*s+Math.sin(time*2)*.02,-d).applyQuaternion(cam.quaternion).add(cam.position);doll.quaternion.copy(cam.quaternion);doll.rotateY(dollA+(drag||calm?0:Math.sin(time*.8)*.25));doll.scale.set(q,s*s/q*1,q)}
+  doll.position.set(x,y-.26*s+Math.sin(time*2)*.02,-d).applyQuaternion(cam.quaternion).add(cam.position);doll.quaternion.copy(cam.quaternion);doll.rotateY(dollA+(drag||calm?0:Math.sin(time*.8)*.25));doll.scale.set(q,s*s/q*1,q);const p=scr(doll.position.clone().add(V(0,s*1.16,0)));$('wzN').style.transform=`translate(${p.x}px,${Math.max(p.y,96)}px) translate(-50%,-100%)`}
 let wasMic=false;function pause(){if(state==='play'){wasMic=want;unlisten();$('setL').hidden=gyro;$('setF').hidden=!gyro;show('pause')}}
 $('pz').onclick=pause;$('res').onclick=()=>{audio();show('play');if(wasMic)listen()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(pvp)pub({away:1});else pause();stopTrain()}else if(pvp)pub({away:0})});
