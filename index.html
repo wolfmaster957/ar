@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>목소리 마법사</title>
-<meta name="claude:search" content="목소리로 주문을 외쳐 몬스터를 막는 3D 마법 게임(음성인식 AR 게임, 웨이브 디펜스). 카메라로 내 방에 몬스터를 띄우는 AR 모드와 카메라 없이 노을 진 숲에서 하는 일반 모드가 있다. Fire, Ice, Electric, Heal, Water, Light, Spawn, Fly, Poison, Stone, Land 열한 가지 주문을 지어낸 마법 언어로 외치거나 버튼으로 쓰고, 주문책에서 발음을 연습한다. 초대받은 두 사람이 대기실에서 만나 온라인 1대1 대전도 한다. Voice-controlled magic AR game.">
+<meta name="claude:search" content="목소리로 주문을 외쳐 몬스터를 막는 3D 마법 게임(음성인식 AR 게임, 웨이브 디펜스). 카메라로 내 방에 몬스터를 띄우는 AR 모드와 카메라 없이 노을 진 숲에서 하는 일반 모드가 있다. Fire, Ice, Electric, Heal, Water, Light, Spawn, Fly, Poison, Stone, Land 열한 가지 주문을 지어낸 마법 언어로 외치거나 버튼으로 쓰고, 주문책에서 발음을 연습한다. 두 사람이 방 번호로 만나 온라인 1대1 대전도 한다. Voice-controlled magic AR game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Dokdo&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
 <style>
@@ -75,6 +75,9 @@ em{font-family:Dokdo,Jua,"IBM Plex Sans KR",sans-serif;font-style:normal;font-we
 #frost,#blind{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .35s}#frost{box-shadow:inset 0 0 90px 40px #c4ecfb}#blind{background:#fff6c9}
 #lobby{background:var(--deep)}#lobby>*{width:min(100%,760px);margin-inline:auto;flex:none}
 .fld{display:grid;gap:4px;margin-top:16px;font:18px Jua,sans-serif}.fld input{font:22px Jua,"IBM Plex Sans KR",sans-serif;height:52px;border:0;border-radius:14px;padding:0 16px;background:var(--cream);color:#0d3340;width:min(100%,320px);-webkit-user-select:text;user-select:text}
+.seg{display:flex;gap:4px;margin-top:16px;background:#ffffff1a;border-radius:16px;padding:4px;width:min(100%,320px)}.seg label{flex:1;position:relative;cursor:pointer}.seg input{position:absolute;inset:0;opacity:0;margin:0}.seg span{display:block;text-align:center;padding:10px;border-radius:12px;font:19px Jua,sans-serif}.seg input:checked+span{background:var(--peach);color:#0d3340}.seg input:focus-visible+span{outline:3px solid #fff}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:18px}.duo .mk1{background:var(--coral);color:#fff;text-align:center;min-height:60px}.duo form{display:flex;gap:8px}.duo input{flex:1;font:24px Jua,sans-serif;border:0;border-radius:18px;padding:0 16px;background:#fff;color:#0d3340;min-height:60px;-webkit-user-select:text;user-select:text}.duo form .btn{flex:none;font-size:20px}
+#rm{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:14px 0;font:19px Jua,sans-serif}#rm strong{font-size:58px;line-height:1;font-weight:400;color:var(--peach);letter-spacing:.06em;-webkit-user-select:text;user-select:text}#rm .btn{font-size:19px;min-height:48px;padding:8px 18px}
 #ppl{list-style:none;padding:0;display:grid;gap:10px}#ppl li{display:flex;align-items:center;gap:12px;background:#ffffff14;border-radius:18px;padding:12px 12px 12px 18px;min-height:68px;font:22px Jua,"IBM Plex Sans KR",sans-serif}#ppl li span{flex:1;overflow-wrap:anywhere}#ppl small{font-size:15px;opacity:.75;display:block}#ppl button{height:46px;padding:0 18px;border-radius:14px;background:var(--cream);color:#0d3340;font:19px Jua,sans-serif}#ppl button.hot{background:var(--coral);color:#fff}
 #lbE:not(:empty){background:#ffffff1f;border-radius:12px;padding:10px 14px;margin-top:14px}
 .wz>div{min-width:130px;font:17px/1.2 Jua,"IBM Plex Sans KR",sans-serif}.wz .say{font-family:Dokdo,Jua,sans-serif;font-size:30px;line-height:1.1}.wz .say:empty{display:none}
@@ -154,8 +157,9 @@ em{font-family:Dokdo,Jua,"IBM Plex Sans KR",sans-serif;font-style:normal;font-we
 <div id="lobby" class="scr" hidden><div class="hd"><h2>대전 대기실</h2><button class="btn" id="lbX">나가기</button></div>
 <div id="lbIn"><p>목소리로 주문을 외쳐 상대 마법사의 체력을 먼저 없애면 이겨요.</p>
 <label class="fld">내 이름<input id="nick" maxlength="10" autocomplete="off"></label>
-<div class="modes"><button class="ar" id="lbAR"><b>AR로 들어가기</b><span>내 방에 상대 마법사가 나타나요</span></button><button id="lbN"><b>그냥 들어가기</b><span>마법의 숲에서 싸워요</span></button></div></div>
-<div id="lbOn" hidden><p id="lbS"></p><ul id="ppl"></ul><p>친구도 이 페이지를 열고 대기실에 들어오면 여기에 보여요. 친구는 초대를 받아 Claude에 로그인해야 해요.</p><claude-share></claude-share></div>
+<div class="seg" role="radiogroup" aria-label="화면 방식"><label><input type="radio" name="md" id="mdN" checked><span>그냥 하기</span></label><label><input type="radio" name="md" id="mdA"><span>AR로 하기</span></label></div>
+<div class="duo"><button class="btn mk1" id="lbNew">방 만들기</button><form id="lbF"><input id="code" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="방 번호 6자리" aria-label="방 번호"><button class="btn">들어가기</button></form></div></div>
+<div id="lbOn" hidden><p id="lbS"></p><div id="rm" hidden><span>방 번호</span><strong id="rmC"></strong><button class="btn" id="rmL">초대하기</button></div><ul id="ppl"></ul><p id="lbH"></p></div>
 <p id="lbE"></p></div>
 <div id="pause" class="scr" hidden><h2>잠시 멈춤</h2>
   <label class="set" id="setL">화면 돌리는 속도<input type="range" id="look" min="20" max="140" step="5"></label>
@@ -166,6 +170,11 @@ em{font-family:Dokdo,Jua,"IBM Plex Sans KR",sans-serif;font-style:normal;font-we
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script>
 {
+/* ───────── 온라인 대전 설정 ─────────
+   Firebase Realtime Database 주소를 따옴표 안에 넣으면 로그인 없는 방 번호 대전이 켜집니다. (만드는 방법은 README.md)
+   예: 'https://내프로젝트-default-rtdb.asia-southeast1.firebasedatabase.app' */
+const FIREBASE_URL = '';
+
 /* ───────── 마법 데이터: 수치를 바꾸면 밸런스가 바뀝니다 ───────── */
 /* n 이름 · s 마법 문자 · say 발음 · alt 음성인식이 받아 적을 만한 표기들 */
 const SP = {
@@ -611,41 +620,93 @@ function stepGame(dt){
 let hintK='';
 
 /* ───────── 온라인 1대1 대전 ─────────
-   각자 자기 상태 전체(vm)를 room의 presence로 알린다. 순간 메시지가 아니라 '현재 상태'라서 한두 번 빠져도 괜찮다.
+   각자 자기 상태 전체(vm)를 같은 방 번호의 상대에게 알린다. 연결(room)은 두 가지: 공개 웹페이지에서는 Firebase, claude.ai에서는 Claude의 실시간 연결.
+   순간 메시지가 아니라 '현재 상태'라서 한두 번 빠져도 괜찮다.
    체력은 맞는 쪽이 계산한다: 상대 기록 c의 새 주문을 보면 날아오는 효과를 보여 주고, 맞으면 내 체력을 깎는다.
    vm = {n 이름, vs 대전 신청한 상대 peer, rd 판 번호, g 대전 중, hp, sh, fly, c:[[번호,주문,이름,친구종류]…], over 짐, win 이김, away} */
-let room=null,roomP=null,my=null,pvp=null;
+let room=null,my=null,shown='',pvp=null;
 const PV={fire:[14,.7],ice:[9,.7],elec:[14,.15],water:[11,.8],light:[9,.35],poison:[4,.8],stone:[24,1.25],land:[13,.6]}; // [피해, 날아오는 시간(초)]
 const pub=p=>{if(!my)return;Object.assign(my,p);room?.presence({vm:{...my}}).catch(()=>{})};
 const others=()=>(room?.peers()||[]).filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence.vm&&typeof p.presence.vm==='object');
 const meId=()=>(room?.peers()||[]).find(p=>p.sameTab)?.peer;
 const nm=v=>String(v?.n||'마법사').slice(0,10);
 const fresh=()=>({rd:1,g:0,hp:100,sh:0,fly:0,c:[],over:0,win:0,away:0});
-function leaveRoom(){pvp=null;$('frost').style.opacity=$('blind').style.opacity=0;if(my){my=null;room?.presence({vm:null}).catch(()=>{})}}
+function leaveRoom(){pvp=null;$('frost').style.opacity=$('blind').style.opacity=0;if(my){my=null}room?.close();room=null;shown=''}
 {const n=$('nick');n.value=store.get('vm-nick')||'마법사'+(10+R()*90|0);n.oninput=()=>store.set('vm-nick',n.value)}
-async function enter(wantAR){
-  if(busy)return;busy=true;audio();$('lbE').textContent='';
+const wait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Error('net')),ms))]);
+const newCode=()=>String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);
+const onClaude=()=>!!window.claude?.use;
+/* 연결 1: Firebase. rooms/<방 번호>/a, b 두 자리에 각자 상태를 JSON 글자로 써 둔다. 나가거나 끊기면 서버가 자리를 지운다 */
+const script=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=()=>{e.remove();no(Error('net'))};document.head.append(e)});
+let sdk=null;
+async function fireDb(){
+  sdk??=(async()=>{const u='https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-';await script(u+'app-compat.js');await script(u+'database-compat.js');return firebase.initializeApp({databaseURL:FIREBASE_URL}).database()})().catch(e=>{sdk=null;throw e});
+  return sdk}
+async function fireRoom(code,make,changed){
+  if(!FIREBASE_URL)throw Error('setup');
+  const db=await wait(fireDb(),15000);db.goOnline();
+  const id=[...crypto.getRandomValues(new Uint8Array(9))].map(b=>b.toString(36)).join('').slice(0,20),NOW=firebase.database.ServerValue.TIMESTAMP;
+  let ref,skew=0,data={},mine={vm:null},on=false,dead=false,timer=0,last=0;
+  const live=v=>v&&v.t>Date.now()+skew-60000;
+  skew=(await wait(db.ref('.info/serverTimeOffset').once('value'),10000)).val()||0;
+  if(make)code=newCode();
+  let slot='';
+  for(let i=0;i<5&&!slot;i++){
+    ref=db.ref('rooms/'+code);const v=(await wait(ref.once('value'),10000)).val()||{},used=['a','b'].filter(k=>live(v[k]));
+    if(make&&used.length){code=newCode();continue}
+    if(!make&&!used.length)throw Error('none');if(used.length>1)throw Error('full');
+    const want=used[0]==='a'?'b':'a';
+    const t=await wait(ref.child(want).transaction(c=>live(c)?undefined:{id,t:NOW,vm:'{}'}),10000);if(t.committed)slot=want}
+  if(!slot)throw Error('full');
+  const seat=ref.child(slot),info=db.ref('.info/connected');
+  const write=()=>{timer=0;last=Date.now();if(!dead)seat.set({id,t:NOW,vm:JSON.stringify(mine.vm||{})}).catch(()=>{})};
+  const soon=()=>{if(!timer&&!dead)timer=setTimeout(write,Math.max(0,90-(Date.now()-last)))};     // 1초에 11번까지만 보냄
+  const arm=s=>{on=!!s.val();if(on&&!dead){seat.onDisconnect().remove().catch(()=>{});write()}changed()};
+  const see=s=>{const v=s.val()||{},o={};for(const k of ['a','b'])if(k!==slot&&live(v[k]))try{const vm=JSON.parse(v[k].vm);if(vm&&vm.n)o[v[k].id]=vm}catch{}data=o;changed()};
+  info.on('value',arm);ref.on('value',see,()=>{on=false;changed()});const beat=setInterval(write,20000);
+  return{code,connected:()=>on,
+    peers:()=>[{peer:id,sameTab:true,kind:'viewer',presence:mine},...Object.keys(data).map(k=>({peer:k,sameTab:false,kind:'viewer',presence:{vm:data[k]}}))],
+    async presence(p){mine=p;soon()},
+    close(){dead=true;clearTimeout(timer);clearInterval(beat);info.off('value',arm);ref.off('value',see);seat.onDisconnect().cancel().catch(()=>{});seat.remove().catch(()=>{}).then(()=>{if(!room)db.goOffline()})}}}
+/* 연결 2: claude.ai에서 열었을 때. 모두가 한 공간에 있으므로 방 번호가 같은 사람만 추린다 */
+let cl=null;
+async function claudeRoom(code,make,changed){
+  cl??=window.claude.use('room').catch(()=>null);const q=await wait(cl,20000);if(!q){cl=null;throw Error('claude')}
+  if(make)code=newCode();
+  const same=()=>q.peers().filter(p=>p.sameTab||p.presence.vm?.code===code),un=[q.onPeers(()=>changed(),()=>changed()),q.onConnection(()=>changed(),()=>{})];
+  if(!make){for(let i=0;i<20&&!same().some(p=>!p.sameTab);i++)await new Promise(k=>setTimeout(k,200));const n=same().filter(p=>!p.sameTab).length;if(n!==1){un.forEach(f=>f());throw Error(n?'full':'none')}}
+  return{code,connected:()=>q.connected(),peers:same,presence:p=>q.presence({vm:{...p.vm,code}}),close(){un.forEach(f=>f());q.presence({vm:null}).catch(()=>{})}}}
+const WHY={setup:'온라인 대전이 아직 준비되지 않았어요. index.html의 FIREBASE_URL에 데이터베이스 주소를 넣어야 해요.',none:'그런 방이 없어요. 번호를 다시 확인해 주세요.',full:'이미 두 명이 들어간 방이에요.',net:'인터넷 연결이 안 돼요. 잠시 뒤에 다시 해 보세요.',claude:'여기서는 온라인에 연결할 수 없어요. 초대받은 계정으로 Claude에 로그인한 브라우저에서 열어 주세요.'};
+const lbErr=t=>{$('lbE').textContent=t};
+async function enter(make){
+  if(busy)return;const wantAR=$('mdA').checked,want6=$('code').value.trim();lbErr('');
+  if(!make&&!/^\d{6}$/.test(want6)){lbErr('방 번호 6자리를 숫자로 적어 주세요.');return}
+  busy=true;audio();let ok=false;
   try{
     let mo=null;if(wantAR&&typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)mo=DeviceOrientationEvent.requestPermission().catch(()=>null);
-    await allow(wantAR?['camera','motion','speech']:['speech'],'친구와 대전');await mo;
-    if(wantAR)try{await camOn()}catch{$('lbE').textContent='카메라를 켤 수 없어요. “그냥 들어가기”로 들어가 보세요.';return}
-    if(state!=='lobby'){camOff();return}
-    ar=wantAR;gyro=false;size();listen();                 // 마이크는 대기실에서부터 켜 둠(대전 시작 때는 누를 버튼이 없어서)
-    $('lbIn').hidden=true;$('lbOn').hidden=false;$('lbS').textContent='연결하고 있어요…';
-    if(!room){roomP??=window.claude?.use?window.claude.use('room').catch(()=>null):Promise.resolve(null);const q=await roomP;roomP=null;
-      if(!q){noRoom();return}
-      room=q;room.onPeers(lobby,()=>{room=null;if(state==='lobby')noRoom()});room.onConnection(()=>lobby(),()=>{})}
-    if(state!=='lobby')return;
+    if(!perms?.request)listen();                          // 마이크는 누른 순간 켜야 하는 브라우저가 있음. 대기실부터 계속 켜 둠
+    await allow(wantAR?['camera','motion','speech']:['speech'],'친구와 대전');await mo;if(!want)listen();
+    if(wantAR)try{await camOn()}catch{lbErr('카메라를 켤 수 없어요. “그냥 하기”로 바꿔서 들어가 보세요.');return}
+    ar=wantAR;gyro=false;size();
+    $('lbIn').hidden=true;$('lbOn').hidden=false;$('rm').hidden=true;$('ppl').replaceChildren();$('lbH').textContent='';$('lbS').textContent='연결하고 있어요…';shown='';
+    const q=await (onClaude()?claudeRoom:fireRoom)(want6,make,lobby);
+    if(state!=='lobby'){q.close();return}
+    room=q;ok=true;$('rm').hidden=false;$('rmC').textContent=q.code;$('rmL').textContent=onClaude()?'번호 복사':'초대하기';
+    $('lbH').textContent=onClaude()?'친구에게 방 번호를 알려 주세요. 이 페이지에서는 친구도 초대를 받아 Claude에 로그인해야 해요.':'친구에게 방 번호나 초대 링크를 보내 주세요. 로그인은 필요 없어요.';
     my={n:($('nick').value.trim()||'마법사').slice(0,10),vs:null,...fresh()};pub({});lobby()
-  }finally{busy=false}}
-function noRoom(){$('lbS').textContent='';$('lbE').textContent='온라인에 연결할 수 없어요. 휴대폰이나 패드의 브라우저에서 Claude에 로그인한 뒤, 초대받은 게임 링크로 열어 주세요.'}
-$('lbAR').onclick=()=>enter(true);$('lbN').onclick=()=>enter(false);$('lbX').onclick=home;
-let shown='';
+  }catch(e){lbErr(WHY[e.message]||WHY.net)}
+  finally{busy=false;if(!ok){if(state==='lobby'){$('lbIn').hidden=false;$('lbOn').hidden=true}camOff();unlisten();ar=false;size()}}}
+$('lbNew').onclick=()=>enter(true);$('lbF').onsubmit=e=>{e.preventDefault();$('code').blur();enter(false)};
+$('code').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'')};
+$('rmL').onclick=async()=>{const b=$('rmL'),u=onClaude()?room.code:location.href.split('#')[0]+'#'+room.code;
+  if(!onClaude()&&navigator.share)try{await navigator.share({title:'목소리 마법사',text:`방 번호 ${room.code}`,url:u});return}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(u);b.textContent='복사했어요'}catch{b.textContent='번호를 직접 알려 주세요'}};
+$('lbX').onclick=home;
 function lobby(){
   if(!my||!room)return;const id=meId(),ps=others();
   if(my.vs&&!my.g){const p=ps.find(p=>p.peer===my.vs);if(!p)pub({vs:null});else if(id&&p.presence.vm.vs===id&&p.presence.vm.rd===my.rd&&!p.presence.vm.over){match(p);return}}
   if(state!=='lobby')return;
-  $('lbS').textContent=!room.connected()?'연결하고 있어요…':ps.length?'같이 싸울 사람을 고르세요.':`${my.n}, 준비 완료! 친구를 기다리고 있어요.`;
+  $('lbS').textContent=!room.connected()?'연결하고 있어요…':ps.length?'친구가 들어왔어요! 대전을 신청해 보세요.':`${my.n}, 준비 완료! 친구를 기다리고 있어요.`;
   const rows=ps.map(p=>{const v=p.presence.vm;return[p.peer,nm(v),v.g?'busy':v.vs===id?'in':my.vs===p.peer?'out':'free']}),key=JSON.stringify(rows);if(key===shown)return;shown=key;
   $('ppl').replaceChildren(...rows.map(([peer,n,st])=>{const li=document.createElement('li'),t=document.createElement('span'),m=document.createElement('small'),b=document.createElement('button');
     t.textContent=n;m.textContent={busy:'대전 중이에요',in:'대전을 신청했어요!',out:'답을 기다리는 중',free:'대기 중'}[st];t.append(m);b.textContent={in:'받아주기',out:'취소',free:'대전 신청'}[st]||'';b.hidden=st==='busy';b.className=st==='in'?'hot':'';
@@ -737,7 +798,8 @@ function marks(){const W=innerWidth,H=innerHeight;for(const a of allies){const p
   else{const l=tmp.copy(f.g.position).applyQuaternion(cam.quaternion.clone().invert()),a=Math.abs(l.x)<Math.abs(l.y)&&l.z<0?Math.atan2(-l.y,l.x):l.x<0?Math.PI:0;
     const x=clamp(W/2+Math.cos(a)*W,28,W-28),y=clamp(H/2+Math.sin(a)*H,170,H-230);f.m.style.transform=`translate(${x}px,${y}px)`;f.edge.style.transform=`rotate(${a}rad)`}}}
 window.__g={cast,get v(){const e=new T.Euler().setFromQuaternion(cam.quaternion,'YXZ');return{yaw:+(e.y/rad).toFixed(1),pitch:+(e.x/rad).toFixed(1),roll:+(e.z/rad).toFixed(1),fov:+cam.fov.toFixed(1)}},get s(){return{state,ar,gyro,hp,score,wave,foes:foes.map(f=>[f.k,+f.r.toFixed(1),+f.a.toFixed(2),f.hp|0]),fx:fx.length,want}},skip(w){clear();wave=w-1;left=0;ready=0;nextWave()},heal(){hp=100},look(a){yaw=-a},hurt(n){hp-=n},get al(){return allies.map(a=>[a.k,a.m.textContent])},get fly(){return fly},get pv(){return pvp&&{name:pvp.name,ohp:pvp.f.hp,end:pvp.end,froz:pvp.froz>0,rd:my.rd}},rush(){ready=.01}};
-micIdle();world.visible=true;demo();requestAnimationFrame(tick);
+micIdle();world.visible=true;demo();if(/^#\d{6}$/.test(location.hash)){$('goV').click();$('code').value=location.hash.slice(1)} // 초대 링크로 들어온 경우
+requestAnimationFrame(tick);
 }
 </script>
 </body>
