@@ -60,7 +60,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .scr{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;padding:calc(18px + var(--st)) max(18px,5vw) calc(18px + var(--sb))}
 #ver{margin:8px 0 0;font-size:14px;opacity:.85;user-select:text;-webkit-user-select:text}#ver button{height:44px;padding:0 16px;border-radius:14px;background:var(--cream);color:#0d3340;font:17px Jua,"IBM Plex Sans KR",sans-serif}#pubN{background:#8a5fc0;border-radius:14px;padding:10px 14px;user-select:text;-webkit-user-select:text}
 #home{justify-content:space-between;gap:20px;background:linear-gradient(#0d334000 45%,#0d3340e8 78%)}
-#home header{display:flex;justify-content:flex-end;min-height:36px}
+#home header{display:flex;justify-content:flex-end;align-items:center;gap:10px;min-height:36px}#goS{font-size:20px;min-height:44px;padding:8px 18px;background:#0d334099}#opt .set{font-size:22px;width:min(100%,420px)}#opt .set b{font-weight:400;color:#ffe08a}
 h1,h2{font-family:Jua,"IBM Plex Sans KR",sans-serif;font-weight:400;margin:0;line-height:1.05}
 h1{font-size:clamp(46px,12vw,84px);text-shadow:0 4px 0 #0d3340}
 h2{font-size:42px}
@@ -111,7 +111,7 @@ em{font-family:Dokdo,Jua,"IBM Plex Sans KR",sans-serif;font-style:normal;font-we
 #book .btn.sub{width:fit-content;font-size:18px}
 #note:not(:empty),#warn:not(:empty){background:#0d3340;border-radius:12px;padding:10px 14px;margin-top:12px}
 #warn{position:absolute;top:calc(74px + var(--st));left:12px;right:12px;margin:0 auto!important;width:fit-content;font-size:15px}
-#over,#pause{align-items:center;justify-content:center;text-align:center;background:#0d3340cc;gap:12px}
+#over,#pause,#opt{align-items:center;justify-content:center;text-align:center;background:#0d3340cc;gap:12px}
 #over .n{font:84px/1 Jua,"IBM Plex Sans KR",sans-serif;color:var(--peach)}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
 .set{display:grid;gap:4px;width:min(100%,340px);font:20px/1.3 Jua,"IBM Plex Sans KR",sans-serif}
@@ -170,7 +170,7 @@ em{font-family:Dokdo,Jua,"IBM Plex Sans KR",sans-serif;font-style:normal;font-we
 </div>
 
 <div id="home" class="scr">
-  <header><claude-share></claude-share></header>
+  <header><claude-share></claude-share><button class="btn sub" id="goS">설정</button></header>
   <div>
     <h1>목소리 마법사</h1>
     <p>몬스터의 약점을 보고 마법 언어로 주문을 외치세요.</p>
@@ -205,7 +205,10 @@ em{font-family:Dokdo,Jua,"IBM Plex Sans KR",sans-serif;font-style:normal;font-we
 <div id="pause" class="scr" hidden><h2>잠시 멈춤</h2>
   <label class="set" id="setL">화면 돌리는 속도<input type="range" id="look" min="20" max="140" step="5"></label>
   <label class="set" id="setF">카메라 맞추기<input type="range" id="fov" min="45" max="85" step="1"><span>패드를 돌릴 때 몬스터가 미끄러지면 조금씩 바꿔 보세요.</span></label>
-  <div class="row"><button class="btn" id="res">계속하기</button><button class="btn sub" id="pzB">주문책</button><button class="btn sub" id="quit">처음으로</button></div></div>
+  <div class="row"><button class="btn" id="res">계속하기</button><button class="btn sub" id="pzB">주문책</button><button class="btn sub" id="pzS">설정</button><button class="btn sub" id="quit">처음으로</button></div></div>
+<div id="opt" class="scr" hidden><h2>설정</h2>
+  <label class="set"><span style="font:inherit">노래 음량 <b id="bgN"></b></span><input type="range" id="bgV" min="0" max="100" step="5"><span id="bgT"></span></label>
+  <div class="row"><button class="btn" id="opX">완료</button><button class="btn sub" id="opM" hidden>게임 소리 켜기</button></div></div>
 <div id="over" class="scr" hidden><h2 id="ovH">마력이 다했어요</h2><div class="n" id="ovS"></div><div id="ovT"></div><div class="row"><button class="btn" id="again">다시 하기</button><button class="btn sub" id="home2">처음으로</button></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
@@ -651,7 +654,23 @@ function sfx(n){if(muted||!ac||ac.state!=='running')return;({
   ice(){[1568,2093,2637].forEach((f,i)=>tn(f,f*.98,.5,.06,'sine',i*.05));nz(6000,2500,.4,.1,1,'highpass')},bubble(){[180,260,210,330].forEach((f,i)=>tn(f,f*1.8,.16,.12,'sine',i*.11))},
   pop(){tn(420,980,.14,.13,'triangle')},ouch(){tn(220,90,.3,.2,'square')},wavein(){[392,523,659].forEach((f,i)=>tn(f,f,.3,.1,'triangle',i*.12))}})[n]?.()}
 function sndIcon(){$('snd').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>${muted?'<path d="m17 9 5 6M22 9l-5 6"/>':'<path d="M17 8.500a5 5 0 0 1 0 7M19.500 6a9 9 0 0 1 0 12"/>'}</svg>`}
-sndIcon();$('snd').onclick=()=>{muted=!muted;store.set('vm-mute',muted?'1':'0');sndIcon()};
+sndIcon();$('snd').onclick=()=>{muted=!muted;store.set('vm-mute',muted?'1':'0');sndIcon();bgm.set()};
+/* 배경 노래(music.mp3). 아이폰과 패드는 <audio>의 음량을 못 바꾸므로 Web Audio로 틀고 gain으로 조절한다.
+   녹음하거나 발음을 연습할 때, 화면을 벗어났을 때는 저절로 조용해진다 */
+const bgm={vol:clamp(parseInt(store.get('vm-song')??'40',10)||0,0,100),buf:null,ctx:null,g:null,busy:false,retry:0,bad:false,
+  level(){return muted||document.hidden||taping||train?0:(this.vol/100)**2},
+  set(){if(!ac)return;const v=this.level();
+    if(!this.buf){if(v&&!this.busy&&Date.now()>this.retry)this.load();return}
+    if(this.ctx!==ac){try{this.src?.stop()}catch{}this.ctx=ac;this.g=ac.createGain();this.g.gain.value=0;this.g.connect(ac.destination);const q=this.src=ac.createBufferSource();q.buffer=this.buf;q.loop=true;q.connect(this.g);q.start();this.was=-1} // 소리 장치를 새로 만들었으면 노래도 다시 연결
+    if(v!==this.was){this.was=v;const p=this.g.gain,t=ac.currentTime;p.cancelScheduledValues(t);if(v)p.setTargetAtTime(v,t,.12);else p.setValueAtTime(0,t)}},
+  async load(){this.busy=true;try{const q=await fetch('music.mp3');if(!q.ok)throw 0;const d=await q.arrayBuffer();this.buf=await new Promise((k,no)=>{const p=ac.decodeAudioData(d,k,no);p?.catch?.(no)});this.bad=false}catch{this.bad=true;this.retry=Date.now()+15000}this.busy=false;this.set();optNote()}};
+let optFrom='home';
+function optNote(){$('bgV').value=bgm.vol;$('bgN').textContent=bgm.vol?bgm.vol+'%':'끔';$('opM').hidden=!muted;$('bgT').textContent=muted?'지금은 게임 소리가 모두 꺼져 있어요.':bgm.bad?'노래를 불러오지 못했어요. 잠시 뒤에 다시 해 볼게요.':'주문을 잘 못 알아들으면 노래를 줄여 보세요.'}
+const openOpt=f=>{audio();optFrom=f;optNote();show('opt');bgm.set()};
+$('goS').onclick=()=>openOpt('home');$('pzS').onclick=()=>openOpt('pause');$('opX').onclick=()=>show(optFrom);
+$('bgV').oninput=e=>{bgm.vol=+e.target.value;store.set('vm-song',bgm.vol);optNote();bgm.set()};
+$('opM').onclick=()=>{$('snd').click();optNote()};
+addEventListener('click',()=>{if(!ac)audio();bgm.set()},true);document.addEventListener('visibilitychange',()=>bgm.set());setInterval(()=>bgm.set(),250); // 첫 터치부터 재생됨(브라우저 규칙)
 
 /* ───────── 음성인식 ───────── */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec,want=false,done={},micMsg=0,fails=0,startedAt=0;
@@ -882,7 +901,7 @@ try{const a=sessionStorage.getItem('vm-ask');if(a){sessionStorage.removeItem('vm
 $('goAR').onclick=()=>begin(true);$('goN').onclick=()=>begin(false);$('goV').onclick=()=>{vxNote();$('lbE').textContent='';$('lbIn').hidden=false;$('lbOn').hidden=true;show('lobby')};
 
 /* ───────── 흐름 ───────── */
-function show(s){state=s;if(!pvp||s==='home'||s==='lobby'||s==='wiz')widen(s==='home'||s==='wiz'?1:WIDE,0);props.visible=!!pvp;$('home').hidden=s!=='home';$('hud').hidden=s!=='play';$('over').hidden=s!=='over';$('pause').hidden=s!=='pause';$('book').hidden=s!=='book';$('lobby').hidden=s!=='lobby';$('wiz').hidden=s!=='wiz';if(s!=='wiz'&&doll){scene.remove(doll);dispose(doll);doll=null}$('marks').hidden=s!=='play'}
+function show(s){state=s;if(!pvp||s==='home'||s==='lobby'||s==='wiz')widen(s==='home'||s==='wiz'?1:WIDE,0);props.visible=!!pvp;$('home').hidden=s!=='home';$('hud').hidden=s!=='play';$('over').hidden=s!=='over';$('pause').hidden=s!=='pause';$('book').hidden=s!=='book';$('opt').hidden=s!=='opt';$('lobby').hidden=s!=='lobby';$('wiz').hidden=s!=='wiz';if(s!=='wiz'&&doll){scene.remove(doll);dispose(doll);doll=null}$('marks').hidden=s!=='play'}
 function clear(){allies.slice().forEach(gone);fly=0;foes.slice().forEach(f=>kill(f,true));fx.forEach(e=>{if(e.obj){scene.remove(e.obj);dispose(e.obj)}});fx=[];$('marks').replaceChildren()}
 function start(){clear();arena=MAPS[0];yaw0=0;world.visible=!ar;wand.visible=true;hp=100;shield=score=wave=left=0;cds={};yaw=pitch=0;still();spawnT=0;ready=3;show('play');$('warn').textContent='';
   $('call').classList.remove('go')}
@@ -948,7 +967,7 @@ $('gl').addEventListener('pointerdown',e=>{if(drag)return;drag={id:e.pointerId,x
 $('gl').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
   if(state==='wiz'){dollA+=dx*.012;return}if(state!=='play'||gyro)return;const k=opt.look/100*rad*(phone.matches?1.4:1);yaw-=dx*k;pitch=clamp(pitch-dy*k*.66,-1.3,1.3)});
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>$('gl').addEventListener(n,e=>{if(drag?.id===e.pointerId)drag=null}));
-addEventListener('keydown',e=>{down[e.code]=1;if(e.code==='Space'&&state==='play')e.preventDefault();if(e.key==='Escape')state==='pause'?$('res').click():pause()});
+addEventListener('keydown',e=>{down[e.code]=1;if(e.code==='Space'&&state==='play')e.preventDefault();if(e.key==='Escape')state==='opt'?$('opX').click():state==='pause'?$('res').click():pause()});
 addEventListener('keyup',e=>delete down[e.code]);addEventListener('blur',()=>{for(const k in down)delete down[k]});
 function size(){const w=innerWidth,h=innerHeight;gl.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?68:58;const v=$('cam');
   if(ar&&v.videoWidth){const k=Math.max(w/v.videoWidth,h/v.videoHeight),f=Math.max(v.videoWidth,v.videoHeight)*k/2/Math.tan(opt.fov*rad/2);cam.fov=2*Math.atan(h/2/f)/rad} // 실제 카메라 화각과 맞춰야 몬스터가 미끄러지지 않음
@@ -1266,11 +1285,11 @@ function stepPvp(dt){
 
 let lift=0;const rot=new T.Quaternion();let last=performance.now();
 function tick(now){
-  requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000);last=now;if(!pvp&&(state==='pause'||state==='book'&&bookFrom==='pause')){gl.render(scene,cam);return}time+=dt;
+  requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000);last=now;if(!pvp&&(state==='pause'||state==='book'&&bookFrom==='pause'||state==='opt'&&optFrom==='pause')){gl.render(scene,cam);return}time+=dt;
   if(ar&&!gyro&&ori&&now-ori<400){gyro=true;calibrate()}
   if(gyro){rot.copy(oriOff).multiply(qDev);cam.quaternion.slerp(rot,1-Math.exp(-dt*(30+cam.quaternion.angleTo(rot)*600)))}
   else{const k=dt*1.7;if(state==='play'){if(down.ArrowLeft)yaw+=k;if(down.ArrowRight)yaw-=k;if(down.ArrowUp)pitch=Math.min(1.3,pitch+k*.6);if(down.ArrowDown)pitch=Math.max(-1.3,pitch-k*.6)}
-    const hm=state==='home'||state==='lobby'||state==='wiz'||state==='book'&&!pvp;cam.rotation.set(state==='wiz'?-.03:hm?(cam.aspect<1?-.36:-.27):pitch-.04-lift*.09,hm&&!calm?Math.sin(time*.25)*.05:yaw,0,'YXZ')}
+    const hm=state==='home'||state==='lobby'||state==='wiz'||(state==='book'||state==='opt')&&!pvp;cam.rotation.set(state==='wiz'?-.03:hm?(cam.aspect<1?-.36:-.27):pitch-.04-lift*.09,hm&&!calm?Math.sin(time*.25)*.05:yaw,0,'YXZ')}
   cam.updateMatrixWorld();cam.getWorldDirection(fwd);stepMove(dt);
   shake=Math.max(0,shake-dt);lift+=((fly>0&&!ar?2.3:0)-lift)*(1-Math.exp(-dt*2.5));{const q=calm||ar?0:shake*.12;cam.position.set(at.x+rr(-1,1)*q,lift+soar+rr(-1,1)*q+(calm||ar?0:(pvp?.out?0:1)*Math.sin(step*2)*.035*Math.min(1,Math.hypot(vel.x,vel.z))),at.z);mePt.copy(cam.position).add(tmp.set(fwd.x*.3,-.25,fwd.z*.3))}
   swing=Math.max(0,swing-dt*2.6);wand.rotation.set(-.35-Math.sin(swing*3.14)*.8,0,.3+Math.sin(time*1.6)*.02);gem.rotation.y=time*2;
@@ -1291,9 +1310,9 @@ function marks(){const W=innerWidth,H=innerHeight;for(const a of allPets()){cons
   if(inside)f.m.style.transform=`translate(${clamp(p.x,62,W-62)}px,${Math.max(p.y,!phone.matches?150:W>H?100:200)}px)`,f.m.style.zIndex=100-f.r*8|0;
   else{const l=tmp.copy(f.g.position).applyQuaternion(cam.quaternion.clone().invert()),a=Math.abs(l.x)<Math.abs(l.y)&&l.z<0?Math.atan2(-l.y,l.x):l.x<0?Math.PI:0;
     const x=clamp(W/2+Math.cos(a)*W,28,W-28),y=clamp(H/2+Math.sin(a)*H,phone.matches?W>H?80:200:170,H-(phone.matches?W>H?170:230:230));f.m.style.transform=`translate(${x}px,${y}px)`;f.edge.style.transform=`rotate(${a}rad)`}}}
-window.__g={petOf,get VER(){return VER},MAPS,wallGap,lavaGap,spotOf,HOMING,ball(){return fx.length},get soar(){return +soar.toFixed(2)},get fly2(){return Math.hypot(vel.x,vel.z)},refresh,get ears(){return rec},cast,get v(){const e=new T.Euler().setFromQuaternion(cam.quaternion,'YXZ');return{yaw:+(e.y/rad).toFixed(1),pitch:+(e.x/rad).toFixed(1),roll:+(e.z/rad).toFixed(1),fov:+cam.fov.toFixed(1)}},get s(){return{state,ar,gyro,hp,score,wave,foes:foes.map(f=>[f.k,+f.r.toFixed(1),+f.a.toFixed(2),f.hp|0]),fx:fx.length,want}},skip(w){clear();wave=w-1;left=0;ready=0;nextWave()},heal(){hp=100},look(a){yaw=-a},face(i){const f=[...pvp.fs.values()].find(f=>f.name===i);yaw=Math.atan2(-(f.x-at.x),-(f.z-at.z));pitch=0},put(x,z){at.x=x;at.z=z},turnTo(x,z){yaw=Math.atan2(-(x-at.x),-(z-at.z));pitch=0},hurt(n){hp-=n},get al(){return allies.map(a=>[a.k,a.m.textContent,Math.round(a.hp),+a.x.toFixed(1),+a.z.toFixed(1),+a.t.toFixed(1)])},get foePets(){return pvp?[...pvp.fs.values()].flatMap(f=>[...f.pets.values()].map(a=>[a.k,a.m.textContent,a.hp,+a.x.toFixed(1),+a.z.toFixed(1)])):[]},cd0(){cds={};castAt=-1e3},tilt(p){pitch=p},look2(y){yaw=y;pitch=0},age(t){allies.forEach(a=>a.t=t)},hurtPet(i,d){hurtPet(allies[i],d)},pose(x,z,ry){const a=allies.at(-1);Object.assign(a,{x,z,ry,t:15,stun:1e-9,cd:99,frozen:1})},get fly(){return fly},get pv(){if(!pvp)return pvp;const a=[...pvp.fs.values()];return{name:a[0].name,ohp:a[0].hp,end:pvp.end,froz:pvp.froz>0,rd:my.rd,out:pvp.out,fs:a.map(f=>[f.name,f.hp,f.out?1:0,+f.x.toFixed(1),+f.z.toFixed(1),+f.yaw.toFixed(2)])}},rush(){ready=.01},get at(){return[+at.x.toFixed(2),+at.z.toFixed(2)]},get fp(){return foes.map(f=>[+f.g.position.x.toFixed(2),+f.g.position.z.toFixed(2)])},got,setLook,get look(){return look},vox,pack,unpack,funny,stretch,VOICE,babble,LIVE,get clips(){return Object.keys(clips)}};
+window.__g={bgm,get ctx(){return ac},petOf,get VER(){return VER},MAPS,wallGap,lavaGap,spotOf,HOMING,ball(){return fx.length},get soar(){return +soar.toFixed(2)},get fly2(){return Math.hypot(vel.x,vel.z)},refresh,get ears(){return rec},cast,get v(){const e=new T.Euler().setFromQuaternion(cam.quaternion,'YXZ');return{yaw:+(e.y/rad).toFixed(1),pitch:+(e.x/rad).toFixed(1),roll:+(e.z/rad).toFixed(1),fov:+cam.fov.toFixed(1)}},get s(){return{state,ar,gyro,hp,score,wave,foes:foes.map(f=>[f.k,+f.r.toFixed(1),+f.a.toFixed(2),f.hp|0]),fx:fx.length,want}},skip(w){clear();wave=w-1;left=0;ready=0;nextWave()},heal(){hp=100},look(a){yaw=-a},face(i){const f=[...pvp.fs.values()].find(f=>f.name===i);yaw=Math.atan2(-(f.x-at.x),-(f.z-at.z));pitch=0},put(x,z){at.x=x;at.z=z},turnTo(x,z){yaw=Math.atan2(-(x-at.x),-(z-at.z));pitch=0},hurt(n){hp-=n},get al(){return allies.map(a=>[a.k,a.m.textContent,Math.round(a.hp),+a.x.toFixed(1),+a.z.toFixed(1),+a.t.toFixed(1)])},get foePets(){return pvp?[...pvp.fs.values()].flatMap(f=>[...f.pets.values()].map(a=>[a.k,a.m.textContent,a.hp,+a.x.toFixed(1),+a.z.toFixed(1)])):[]},cd0(){cds={};castAt=-1e3},tilt(p){pitch=p},look2(y){yaw=y;pitch=0},age(t){allies.forEach(a=>a.t=t)},hurtPet(i,d){hurtPet(allies[i],d)},pose(x,z,ry){const a=allies.at(-1);Object.assign(a,{x,z,ry,t:15,stun:1e-9,cd:99,frozen:1})},get fly(){return fly},get pv(){if(!pvp)return pvp;const a=[...pvp.fs.values()];return{name:a[0].name,ohp:a[0].hp,end:pvp.end,froz:pvp.froz>0,rd:my.rd,out:pvp.out,fs:a.map(f=>[f.name,f.hp,f.out?1:0,+f.x.toFixed(1),+f.z.toFixed(1),+f.yaw.toFixed(2)])}},rush(){ready=.01},get at(){return[+at.x.toFixed(2),+at.z.toFixed(2)]},get fp(){return foes.map(f=>[+f.g.position.x.toFixed(2),+f.g.position.z.toFixed(2)])},got,setLook,get look(){return look},vox,pack,unpack,funny,stretch,VOICE,babble,LIVE,get clips(){return Object.keys(clips)}};
 /* 어떤 버전인지 보여 주고, 공개 웹페이지에서는 기기에 남은 예전 화면이면 새로 받게 한다 */
-const VER='12월 25일-4',PUB='wolfmaster957.github.io/ar';
+const VER='12월 25일-5',PUB='wolfmaster957.github.io/ar';
 $('ver').textContent=`버전 ${VER} · `+(onClaude()?'Claude에서 연 화면':'로그인 없이 친구들과 PvP를 할 수 있어요');
 if(onClaude()){$('pubN').hidden=false;$('pubN').textContent=`로그인 없이 친구와 하려면 두 사람 모두 이 주소로 들어가세요: ${PUB}`}
 else if(location.protocol==='https:'){const check=()=>fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(q=>q.ok?q.text():'').then(t=>{const v=t.match(/const VER='([^']+)'/)?.[1];if(!v||v===VER)return;
