@@ -323,7 +323,7 @@ const BALL=new T.SphereGeometry(1,24,18), ROCK=new T.DodecahedronGeometry(1), CO
    o 장애물: [x,z,반지름] 둥근 돌 또는 [x,z,가로 반,세로 반] 돌담 · l 용암: [x,z,반지름]. 모든 기기가 같은 표를 쓰므로 자리가 똑같다 */
 const MAPS=[{n:'평지',d:'탁 트인 풀밭',o:[],l:[]},
   {n:'돌담 숲',d:'숨을 곳이 있어요',o:[[0,0,1.3],[5.4,5.2,.9],[-5.4,-5.2,.9],[6.5,-4.6,1.7,.4],[-6.5,4.6,1.7,.4],[11.4,2,.4,1.9],[-11.4,-2,.4,1.9],[1.6,11.6,1.9,.4],[-1.6,-11.6,1.9,.4],[11,10,.8],[-11,-10,.8]],l:[]},
-  {n:'용암 지대',d:'빠지면 바로 탈락',o:[[5.6,-3.6,.8],[-5.6,3.6,.8],[12.6,1.6,.9],[-12.6,-1.6,.9]],l:[[0,0,2.7],[8.2,3.6,2.1],[-8.2,-3.6,2.1],[3.4,-9.4,2.3],[-3.4,9.4,2.3],[11.6,-7.6,1.9],[-11.6,7.6,1.9],[5.4,12.4,1.7],[-5.4,-12.4,1.7]]}];
+  {n:'용암 지대',d:'빠지면 체력이 빨리 줄어요',o:[[5.6,-3.6,.8],[-5.6,3.6,.8],[12.6,1.6,.9],[-12.6,-1.6,.9]],l:[[0,0,2.7],[8.2,3.6,2.1],[-8.2,-3.6,2.1],[3.4,-9.4,2.3],[-3.4,9.4,2.3],[11.6,-7.6,1.9],[-11.6,7.6,1.9],[5.4,12.4,1.7],[-5.4,-12.4,1.7]]}];
 let arena=MAPS[0];const props=new T.Group();scene.add(props);
 const gapTo=(o,x,z)=>{if(o.length===3)return Math.hypot(x-o[0],z-o[1])-o[2];const a=Math.abs(x-o[0])-o[2],b=Math.abs(z-o[1])-o[3];return Math.hypot(Math.max(a,0),Math.max(b,0))+Math.min(Math.max(a,b),0)};
 const wallGap=(x,z,m=arena)=>Math.min(99,...m.o.map(o=>gapTo(o,x,z))),lavaGap=(x,z,m=arena)=>Math.min(99,...m.l.map(o=>gapTo(o,x,z)));
@@ -641,7 +641,7 @@ function cast(k,voice,name){
   if(k==='spawn'&&allies.length){const a=allies[0];if(!(voice&&PET[a.k].life-a.t<1.4))mic(`아직 ${a.name} 소환 중이에요 (${Math.ceil(a.t)}초)`);return false} // 한 번에 한 마리. 대기시간은 사라질 때(gone)부터
   if(cds[k]>0){if(!(voice&&SP[k].cd-cds[k]<1.4))mic(`${SP[k].n}은(는) ${Math.ceil(cds[k])}초 뒤에`);return false}
   if(pvp&&pvp.froz>0){mic('얼어서 주문을 못 외워요!',1);return false}
-  let hits=null;if(pvp){if(pvp.out||pvp.end||pvp.fall>0)return false;hits=aimLine(k)}
+  let hits=null;if(pvp){if(pvp.out||pvp.end)return false;hits=aimLine(k)}
   castAt=performance.now();cds[k]=k==='spawn'?0:SP[k].cd*(pvp&&(k==='heal'||k==='fly')?1.4:1);const c=$('call');c.innerHTML=`<em></em><small>${SP[k].n} Spell</small>`;c.firstChild.textContent=k==='spawn'?(name||'')+'MㅏTRㄹㄱ':SP[k].s;c.style.color=ink(k);c.classList.remove('go');void c.offsetWidth;c.classList.add('go');
   gem.material.color.set(SP[k].c);swing=1;if(pvp&&PV[k])fling(null,k,hits);else MAGIC[k](name);if(pvp)sent(k,name,hits);return true}
 
@@ -987,7 +987,7 @@ function stepMove(dt){
   const ghost=!!pvp?.out;$('wing').hidden=!ghost||state!=='play';$('hud').classList.toggle('ghost',ghost);
   if(ghost&&state==='play'){const w=(wing.up||down.Space?1:0)-(wing.dn||down.ShiftLeft||down.ShiftRight?1:0);soarV+=(w*7-soarV)*(1-Math.exp(-dt*10));soar=clamp(soar+soarV*dt,-.6,20)}
   if(state!=='play'){if(joy.id!==null)joyOff()}
-  else if(ready<=0&&(!ar||pvp)&&!(pvp&&(pvp.end||pvp.froz>0||pvp.fall>0))){x=joy.x+(down.KeyD?1:0)-(down.KeyA?1:0);y=joy.y+(down.KeyS?1:0)-(down.KeyW?1:0);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}}
+  else if(ready<=0&&(!ar||pvp)&&!(pvp&&(pvp.end||pvp.froz>0))){x=joy.x+(down.KeyD?1:0)-(down.KeyA?1:0);y=joy.y+(down.KeyS?1:0)-(down.KeyW?1:0);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}}
   const l=Math.hypot(fwd.x,fwd.z)||1,fx=fwd.x/l,fz=fwd.z/l,k=1-Math.exp(-dt*12),sp=ghost?GHOST:pvp?RUN:SPEED;vel.x+=((-fz*x-fx*y)*sp-vel.x)*k;vel.z+=((fx*x-fz*y)*sp-vel.z)*k;
   const v=Math.hypot(vel.x,vel.z);if(v<.02||state!=='play'){vel.x=vel.z=0;return}step+=v*dt*2.2;
   let nx=at.x+vel.x*dt,nz=at.z+vel.z*dt;
@@ -1202,7 +1202,7 @@ function match(gm){ // 한 판 시작: 모두 둥글게 서서 가운데를 본�
   const id=meId(),ps=others(),n=gm.who.length,R0=clamp(3+n,5,11),mp=MAPS[gm.mp]?gm.mp:0,spot=i=>spotOf(MAPS[mp],i,n,R0);
   sentV=null;start();const mi=gm.who.indexOf(id),s=spot(mi);at.x=s.x;at.z=s.z;yaw=yaw0=s.a;if(gyro)calibrate();
   setMap(mp);props.visible=true;
-  pvp={alAt:0,fall:0,id:gm.id,mi,n,fs:new Map(),sentAt:0,froz:0,wet:0,burn:0,pois:0,tick:1,end:'',warn:0,off:0,out:false};
+  pvp={alAt:0,lava:false,lavaT:.5,id:gm.id,mi,n,fs:new Map(),sentAt:0,froz:0,wet:0,burn:0,pois:0,tick:1,end:'',warn:0,off:0,out:false};
   gm.who.forEach((peer,i)=>{if(i===mi)return;const v=ps.find(p=>p.peer===peer)?.presence.vm,q=spot(i);addFoe('wiz',false,v?.lk);const f=foes[foes.length-1];
     Object.assign(f,{pvp:1,peer,idx:i,name:nm(v),s:ar?1:1.5,hp:100,max:100,h:0,seen:0,gone:0,on:0,x:q.x,z:q.z,tx:q.x,tz:q.z,yaw:q.a,ty:q.a,say:0,talk:0,vq:[],pets:new Map()});polar(f,q.x,q.z);
     f.sh.scale.setScalar(1.3*f.s);f.m.className='mk wz';f.box.innerHTML='<div class="say"></div><div class="nn"></div><div class="bar"><i></i></div>';f.box.querySelector('.nn').textContent=f.name;f.barI=f.box.querySelector('i');pvp.fs.set(peer,f)});
@@ -1283,6 +1283,7 @@ function syncPets(f,al,dt){const on=new Set();if(Array.isArray(al))for(const e o
   for(const[id,a]of f.pets)if(!on.has(id)){petOff(a);f.pets.delete(id)}}
 function ball(a,b,c,t,end,cs,z=1){const g=new T.Group();g.add(M(BALL,flat(0xffffff),0,0,0,.07*z),M(BALL,flat(c,{transparent:true,opacity:.65}),0,0,0,.14*z));addFx(g,t,q=>{g.position.lerpVectors(a,b,q*.92);g.position.y+=Math.sin(q*3.14)*.4;puff(g.position,{n:z>1?5:2,c:cs||c,sp:.5,life:.5,s:.2*z})},end)}
 const turn=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)); // a에서 b로 돌 때 가까운 쪽 각도
+const LAVA_HIT=20; // 용암이 1초에 주는 피해 (전체 체력 100의 5분의 1)
 function stepPvp(dt){
   if(checkLost())return;
   const vs=new Map(others().map(p=>[p.peer,p.presence.vm]));for(const peer of pvp.fs.keys())voiceAck(peer,vs.get(peer)?.vk);stepVoice();
@@ -1298,20 +1299,23 @@ function stepPvp(dt){
       f.hp=h;f.up=v.fly?1.5:0;
       if(Array.isArray(v.c))for(const c of v.c)if(Array.isArray(c)&&c[0]>f.seen){f.seen=+c[0];if(KEYS.includes(c[1]))foeCast(f,c[1],String(c[2]||'').slice(0,8),c[3],c[4]);else if(c[1]==='@'&&Object.hasOwn(PET,c[3])&&okLine(c[4])){f.pets.forEach(a=>{if(a.k===c[3])a.hop=1});fling(f,c[3],c[4])}}
       syncPets(f,v.al,dt);
-      if(v.over){beaten(f,v.over===2?'용암에 빠졌어요!':'탈락!');continue}}
+      if(v.over){beaten(f,v.over===2?'용암에 쓰러졌어요!':'탈락!');continue}}
     const q=1-Math.exp(-dt*9),dx=(f.tx-f.x)*q,dz=(f.tz-f.z)*q;f.x+=dx;f.z+=dz;f.yaw+=turn(f.yaw,f.ty)*q;f.mv=(f.mv||0)*.8+Math.hypot(dx,dz)/dt*.2;polar(f,f.x,f.z);
-    {const dip=!f.up&&lavaGap(f.x,f.z)<-.1;f.sh.visible=!dip;f.h+=((dip?-1.3:f.up||0)-f.h)*Math.min(1,dt*(dip?9:4))}f.hit-=dt;f.stun-=dt;f.root-=dt;if(f.up&&R()<.4)puff(f.g.position.clone().add(V(0,-.6,0)),{n:1,c:0xffffff,sp:.4,up:-1,life:.8,s:.14});
+    {const dip=!f.up&&lavaGap(f.x,f.z)<-.1;f.sh.visible=!dip;f.h+=((dip?-.7:f.up||0)-f.h)*Math.min(1,dt*(dip?9:4))}f.hit-=dt;f.stun-=dt;f.root-=dt;if(f.up&&R()<.4)puff(f.g.position.clone().add(V(0,-.6,0)),{n:1,c:0xffffff,sp:.4,up:-1,life:.8,s:.14});
     if(f.talk>0){f.talk-=dt;f.hit=Math.sin(time*26)>0?.05:0;if(R()<.3)puff(f.g.position.clone().add(V(-Math.sin(f.yaw)*.3,.35*f.s,-Math.cos(f.yaw)*.3)),{n:1,c:0xfff1dc,sp:.8,up:.5,life:.5,s:.12})}
     if((f.say-=dt)<=0)f.box.querySelector('.say').textContent=''}
   const left=alive().length;
   if(!pvp.end){if(!pvp.out&&!left)finish('win');else if(pvp.out&&left<2)finish('lose')}
-  $('warn').textContent=slow?`${slow==='나'?'인터넷':slow+'의'} 연결을 기다리는 중…`:pvp.out&&!pvp.end?`탈락! ▲▼로 날아다니며 남은 ${left}명을 구경하세요`:'';
+  $('warn').textContent=slow?`${slow==='나'?'인터넷':slow+'의'} 연결을 기다리는 중…`:pvp.out&&!pvp.end?`탈락! ▲▼로 날아다니며 남은 ${left}명을 구경하세요`:pvp.lava&&!pvp.end?'앗, 용암이에요! 빨리 나가세요':'';
   {const n=performance.now(),P=[+at.x.toFixed(2),+at.z.toFixed(2),+Math.atan2(-fwd.x,-fwd.z).toFixed(2)],o=my.p;if(n-pvp.sentAt>(room.rate===8000?200:90)&&(P[0]!==o[0]||P[1]!==o[1]||Math.abs(turn(P[2],o[2]))>.03)){pvp.sentAt=n;pub({p:P})}}
   {const n=performance.now();if(n-pvp.alAt>(room.rate===8000?260:150)){pvp.alAt=n;const al=allies.map(a=>[a.id,a.k,a.name,cm(a.x),cm(a.z),cm(a.ry),Math.ceil(a.hp),Math.ceil(a.t)]);if(JSON.stringify(al)!==JSON.stringify(my.al))pub({al})}}
   if(micMsg>0&&(micMsg-=dt)<=0)micIdle();
   $('stat').textContent=pvp.out?`${my.n} · 구경 중`:`${my.n} · 체력 ${Math.max(0,Math.ceil(hp))} · 상대 ${left}명`;if(pvp.out)return;
-  if(pvp.fall>0&&!pvp.end){pvp.fall-=dt;soar=-1.25*(1-Math.max(0,pvp.fall)/.45);if(pvp.fall<=0){mic('용암에 빠졌어요!',3);fallen(2)}return}
-  if(!pvp.end&&fly<=0&&lavaGap(at.x,at.z)<-.1){puff(V(at.x,GY+.3,at.z),{n:70,c:[0xff5a1e,0xffa52e,0xffe07a],sp:3,up:3,g:7,life:1.1,s:.4});$('hurt').style.opacity=1;setTimeout(()=>$('hurt').style.opacity=0,500);sfx('boom');pvp.fall=.45;return}
+  // 용암: 들어가 있는 동안 몸이 잠기고 0.5초마다 LAVA_HIT의 절반씩 깎임. 걸어서 나오면 멈춤
+  {const inn=!pvp.end&&fly<=0&&lavaGap(at.x,at.z)<-.1;if(inn!==pvp.lava){pvp.lava=inn;if(inn){sfx('boom');puff(V(at.x,GY+.1,at.z),{n:50,c:[0xff5a1e,0xffa52e,0xffe07a],sp:2.6,up:2.6,g:7,life:1,s:.35})}}
+    soar+=((inn?-.55:0)-soar)*(1-Math.exp(-dt*9));if(!inn&&soar>-.01)soar=0;
+    if(inn){if(R()<.35)puff(V(at.x+fwd.x*.8+rr(-.6,.6),GY-.3,at.z+fwd.z*.8+rr(-.6,.6)),{n:2,c:[0xff5a1e,0xffa52e],sp:.5,up:1.4,life:.7,s:.22});
+      if((pvp.lavaT-=dt)<=0){pvp.lavaT+=.5;hp-=LAVA_HIT/2;sfx('ouch');shake=.15;$('hurt').style.opacity=.8;setTimeout(()=>$('hurt').style.opacity=0,200);if(hp<=0){mic('용암에 쓰러졌어요!',3);fallen(2);return}}}}
   // 내 상태
   pvp.froz-=dt;pvp.wet-=dt;pvp.warn-=dt;pvp.burn-=dt;pvp.pois-=dt;if(pvp.blind>0&&(pvp.blind-=dt)<=0)$('blind').style.opacity=0;$('frost').style.opacity=pvp.froz>0?1:0;
   if((pvp.tick-=dt)<=0){pvp.tick=1;if(pvp.burn>0)take(2);if(pvp.pois>0)take(3);if(!pvp||pvp.out)return}
@@ -1351,7 +1355,7 @@ function marks(){const W=innerWidth,H=innerHeight;for(const a of allPets()){cons
     const x=clamp(W/2+Math.cos(a)*W,28,W-28),y=clamp(H/2+Math.sin(a)*H,phone.matches?W>H?80:200:170,H-(phone.matches?W>H?170:230:230));f.m.style.transform=`translate(${x}px,${y}px)`;f.edge.style.transform=`rotate(${a}rad)`}}}
 window.__g={bgm,get ctx(){return ac},petOf,get VER(){return VER},MAPS,wallGap,lavaGap,spotOf,HOMING,ball(){return fx.length},get soar(){return +soar.toFixed(2)},get fly2(){return Math.hypot(vel.x,vel.z)},refresh,get ears(){return rec},cast,get v(){const e=new T.Euler().setFromQuaternion(cam.quaternion,'YXZ');return{yaw:+(e.y/rad).toFixed(1),pitch:+(e.x/rad).toFixed(1),roll:+(e.z/rad).toFixed(1),fov:+cam.fov.toFixed(1)}},get s(){return{state,ar,gyro,hp,score,wave,foes:foes.map(f=>[f.k,+f.r.toFixed(1),+f.a.toFixed(2),f.hp|0]),fx:fx.length,want}},skip(w){clear();wave=w-1;left=0;ready=0;nextWave()},heal(){hp=100},look(a){yaw=-a},face(i){const f=[...pvp.fs.values()].find(f=>f.name===i);yaw=Math.atan2(-(f.x-at.x),-(f.z-at.z));pitch=0},put(x,z){at.x=x;at.z=z},turnTo(x,z){yaw=Math.atan2(-(x-at.x),-(z-at.z));pitch=0},hurt(n){hp-=n},get al(){return allies.map(a=>[a.k,a.m.textContent,Math.round(a.hp),+a.x.toFixed(1),+a.z.toFixed(1),+a.t.toFixed(1)])},get foePets(){return pvp?[...pvp.fs.values()].flatMap(f=>[...f.pets.values()].map(a=>[a.k,a.m.textContent,a.hp,+a.x.toFixed(1),+a.z.toFixed(1)])):[]},cd0(){cds={};castAt=-1e3},tilt(p){pitch=p},look2(y){yaw=y;pitch=0},age(t){allies.forEach(a=>a.t=t)},hurtPet(i,d){hurtPet(allies[i],d)},pose(x,z,ry){const a=allies.at(-1);Object.assign(a,{x,z,ry,t:15,stun:1e-9,cd:99,frozen:1})},get fly(){return fly},get pv(){if(!pvp)return pvp;const a=[...pvp.fs.values()];return{name:a[0].name,ohp:a[0].hp,end:pvp.end,froz:pvp.froz>0,rd:my.rd,out:pvp.out,fs:a.map(f=>[f.name,f.hp,f.out?1:0,+f.x.toFixed(1),+f.z.toFixed(1),+f.yaw.toFixed(2)])}},rush(){ready=.01},get at(){return[+at.x.toFixed(2),+at.z.toFixed(2)]},get fp(){return foes.map(f=>[+f.g.position.x.toFixed(2),+f.g.position.z.toFixed(2)])},got,setLook,get look(){return look},vox,pack,unpack,funny,stretch,VOICE,babble,LIVE,get clips(){return Object.keys(clips)}};
 /* 어떤 버전인지 보여 주고, 공개 웹페이지에서는 기기에 남은 예전 화면이면 새로 받게 한다 */
-const VER='12월 25일-7',PUB='wolfmaster957.github.io/ar';
+const VER='12월 26일-1',PUB='wolfmaster957.github.io/ar';
 $('ver').textContent=`버전 ${VER} · `+(onClaude()?'Claude에서 연 화면':'로그인 없이 친구들과 PvP를 할 수 있어요');
 if(onClaude()){$('pubN').hidden=false;$('pubN').textContent=`로그인 없이 친구와 하려면 두 사람 모두 이 주소로 들어가세요: ${PUB}`}
 else if(location.protocol==='https:'){const check=()=>fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(q=>q.ok?q.text():'').then(t=>{const v=t.match(/const VER='([^']+)'/)?.[1];if(!v||v===VER)return;
