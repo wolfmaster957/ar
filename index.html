@@ -247,7 +247,7 @@ const FK = Object.keys(FOE);
 /* 소환수: 앞에 붙인 이름과 소리가 가장 비슷한 것이 나온다. hp 체력 · life 머무는 시간(초) · v 빠르기 · h 떠 있는 높이 · guard 주인 앞 이만큼에 서서 막음 · dmg PvP에서 주는 피해 · cd 공격 간격 · near 공격하는 거리 */
 const PET={
   dragon:{n:'드래곤',al:['드래곤','드래건','용'],col:0x2f9a86,hp:30,life:18,v:2.4,h:1.4,s:.68,dmg:8,cd:2.4,near:10},
-  scorpion:{n:'스콜피온',al:['스콜피온','스콜피언','전갈'],col:0xd98a2b,hp:65,life:18,v:3.7,h:.3,s:.85,dmg:6,cd:1.6,near:1.5},
+  scorpion:{n:'스콜피온',al:['스콜피온','스콜피언','전갈'],col:0xd98a2b,hp:90,life:18,v:3.7,h:.3,s:.85,dmg:8,cd:1.6,near:1.5},
   golem:{n:'골렘',al:['골렘','고렘','골룸'],col:0x7f929c,hp:110,life:22,v:4,h:.7,s:.8,dmg:13,cd:3,near:2.3,guard:2},
   fairy:{n:'요정',al:['요정','페어리'],col:0xff9db0,hp:20,life:20,v:3.4,h:1.35,s:.6,heal:5,cd:3,near:0}};
 const PK=Object.keys(PET);
@@ -686,18 +686,18 @@ const PARTS={
       K.part('or'+n,[q*.52,.86,.02],'',(B,G)=>shard(G,v(q*.52,.77,.02),v(q*.52,.97,.02),.05,.05,BL,SK,null,.45));
       K.part('ob'+n,[q*.8,.7,-.2],'',B=>shard(B,v(q*.8,.6,-.2),v(q*.8,.82,-.2),.06,.055,S1,S2,null,.5))}); // 떠다니는 수정과 돌
     return K.L}};
-/* 움직임. g 걷거나 나는 정도(0~1) · w 공격(0→1→0) · k 공격이 진행된 정도(0~1) */
+/* 움직임. a.run 움직인 만큼 쌓이는 시간 (속도가 바뀌어도 동작이 건너뛰지 않게, time에 속도를 곱하지 않는다) · g 걷거나 나는 정도(0~1) · w 공격(0→1→0) · k 공격이 진행된 정도(0~1) */
 const RIG={
-  dragon(r,a,g,w){const t=time+a.ph,b=Math.sin(t*(7+g*2.5)),b2=Math.cos(t*(7+g*2.5));
-    two((q,n)=>{r['w'+n].rotation.set(b2*.12,-q*b2*.2,q*(-.26+b*.42));const s=Math.sin(t*(3+g*5)+(q>0?0:Math.PI)),s2=Math.sin(t*(3+g*5)+(q>0?2.4:-.7));
+  dragon(r,a,g,w){const t=time+a.ph,f=t*6+a.run*1.2,b=Math.sin(f),b2=Math.cos(f),l=t*3+a.run*5;
+    two((q,n)=>{r['w'+n].rotation.set(b2*.12,-q*b2*.2,q*(-.26+b*.42));const s=Math.sin(l+(q>0?0:Math.PI)),s2=Math.sin(l+(q>0?2.4:-.7));
       r['fu'+n].rotation.set(.12+g*.5+s*(.16+g*.42)-w*.8,0,q*(.08+w*.2));r['fl'+n].rotation.x=.35+g*.35-s*(.16+g*.3)+w*.3; // 앞발로 허공을 젓고
       r['hu'+n].rotation.set(.2+g*.65+s2*(.13+g*.36),0,q*.06);r['hl'+n].rotation.x=.18+g*.25-s2*(.18+g*.28)}); // 뒷발은 뒤로 뻗어 첨벙첨벙
     r.body.position.y=-b*.045;r.body.rotation.x=g*.2+Math.sin(t*1.4)*.03-w*.22;r.body.rotation.z=Math.sin(t*1.1)*.05;
     r.neck.rotation.x=-g*.12+Math.sin(t*1.7)*.06+w*.35;r.head.rotation.set(-g*.08+Math.sin(t*1.7+1)*.07+w*.12,Math.sin(t*.9)*.3*(1-g)*(1-w),Math.sin(t*.63)*.14*(1-g)); // 고개를 갸웃
-    for(let i=1;i<4;i++)r['t'+i].rotation.set(Math.sin(t*2.1-i*.7)*.12-g*.08,Math.sin(t*(2.4+g*2)-i*.8)*(.2+i*.05),0)},
+    for(let i=1;i<4;i++)r['t'+i].rotation.set(Math.sin(t*2.1-i*.7)*.12-g*.08,Math.sin(t*2.4+a.run*2-i*.8)*(.2+i*.05),0)},
   scorpion(r,a,g,w){const t=time+a.ph;
     two((q,n)=>{for(let i=0;i<4;i++){const f=t*15+i*1.7+(q>0?0:Math.PI),l=r['leg'+n+i];l.rotation.set(0,Math.sin(f)*.34*g+Math.sin(t*1.3+i)*.02,q*(Math.max(0,Math.cos(f))*.3*g))} // 여덟 다리가 엇갈려 걸음
-      r['arm'+n].rotation.set(-w*.15,q*(Math.sin(t*1.5+q)*.1-w*.35),q*(.05+Math.sin(t*2+q)*.05));r['claw'+n].rotation.y=-q*(.1+Math.sin(t*1.5+q)*.08);r['pin'+n].rotation.y=-q*(.12+Math.max(0,Math.sin(t*(2.2+g*3)+q*.6))**3*.42-w*.25)}); // 집게를 벌렸다 오므림
+      r['arm'+n].rotation.set(-w*.15,q*(Math.sin(t*1.5+q)*.1-w*.35),q*(.05+Math.sin(t*2+q)*.05));r['claw'+n].rotation.y=-q*(.1+Math.sin(t*1.5+q)*.08);r['pin'+n].rotation.y=-q*(.12+Math.max(0,Math.sin(t*2.2+a.run*3+q*.6))**3*.42-w*.25)}); // 집게를 벌렸다 오므림
     r.body.position.y=Math.abs(Math.sin(t*15))*.018*g+Math.sin(t*2)*.008;r.body.rotation.set(-w*.12,0,Math.sin(t*15)*.03*g);r.head.rotation.set(Math.sin(t*1.6)*.05+w*.1,Math.sin(t*.8)*.14*(1-g),0);
     for(let i=0;i<5;i++)r['s'+i].rotation.set(Math.sin(t*2-i*.5)*.05-.03+w*[.2,.24,.24,.16,.08][i],Math.sin(t*1.3-i*.4)*.05,0);r.sting.rotation.x=Math.sin(t*2-2.6)*.08-w*.5}, // 꼬리를 앞으로 휘둘러 찌름
   golem(r,a,g,w,k){const t=time+a.ph,f=Math.sin(t*7),br=Math.sin(t*1.8),up=k>0?(k<.6?Math.sin(k/.6*1.571):1-((k-.6)/.4)**2):0,hit=k>.8?(k-.8)*5:0;
@@ -719,7 +719,7 @@ function petOff(a){puff(a.g.position,{n:24,c:[0xcdaaf5,0xffffff],sp:1.6,life:.7,
 function gone(a){if(!allies.includes(a))return;cds.spawn=SP.spawn.cd;allies=allies.filter(x=>x!==a);petOff(a)}
 function hurtPet(a,d,k){if(!allies.includes(a))return;a.hp-=d;a.hit=.25;if(k==='ice')a.stun=2;if(k==='light')a.stun=1;if(a.hp<=0){sfx('pop');mic(`${a.name} 쓰러졌어요`,1.8);gone(a)}}
 const allPets=()=>pvp?[...allies,...[...pvp.fs.values()].flatMap(f=>[...f.pets.values()])]:allies;
-function petPose(a,dt){a.born=Math.min(1,a.born+dt*2);a.hop=Math.max(0,a.hop-dt*(a.k==='fairy'?2.6:2.2));a.hit-=dt;a.go=(a.go||0)+(clamp(a.mv,0,1)-(a.go||0))*Math.min(1,dt*7);const P=PET[a.k],air=P.h>1,w=Math.sin(a.hop*3.14),q=a.s*a.born*(a.hit>0?1.12:1),rig=a.g.userData.rig;
+function petPose(a,dt){a.born=Math.min(1,a.born+dt*2);a.hop=Math.max(0,a.hop-dt*(a.k==='fairy'?2.6:2.2));a.hit-=dt;a.go=(a.go||0)+(clamp(a.mv,0,1)-(a.go||0))*Math.min(1,dt*7);a.run=(a.run||0)+a.go*dt;const P=PET[a.k],air=P.h>1,w=Math.sin(a.hop*3.14),q=a.s*a.born*(a.hit>0?1.12:1),rig=a.g.userData.rig;
   a.g.scale.setScalar(q);a.g.position.set(a.x,GY+a.h+(air?Math.sin(time*2.6+a.ph)*.1:0),a.z);a.sh.position.set(a.x,GY+.03,a.z);a.g.rotation.set(0,a.ry,a.hit>0||a.stun>0?Math.sin(time*30)*.08:0);
   if(rig){if(!(a.stun>0))RIG[a.k](rig,a,a.go,w,a.hop>0?1-a.hop:0)}else for(const o of a.g.children)if(o.userData.flap)o.rotation.y=o.userData.flap*(.25+Math.sin(time*26+a.ph)*.45);
   const l=Math.max(0,Math.ceil(a.t));if(l!==a.shown){a.shown=l;a.m.querySelector('b').textContent=l+'초'}a.m.querySelector('i').style.width=clamp(a.hp/P.hp*100,0,100)+'%'}
@@ -744,7 +744,7 @@ function stepAllies(dt){for(const a of allies.slice()){const P=PET[a.k];a.t-=dt;
 function petHit(a,f){
   if(a.k==='dragon'){const o=a.g.localToWorld(V(0,.5,.9)),e=f.g.position.clone(),g=new T.Group();sfx('wind');g.add(M(BALL,flat(0xffffff),0,0,0,.09),M(BALL,flat(0xf2803a,{transparent:true,opacity:.6}),0,0,0,.18));
     addFx(g,.5,k=>{if(foes.includes(f))e.copy(f.g.position);g.position.lerpVectors(o,e,k);puff(g.position,{n:3,c:[0xff7a2e,0xffc14d],sp:.4,life:.35,s:.28})},()=>{puff(e,{n:24,c:[0xff7a2e,0xffc14d],sp:2.4,life:.45,s:.32});hurt(f,'fire',.5)})}
-  if(a.k==='scorpion')later(.18,()=>{puff(f.g.position,{n:16,c:[0x8fdc4a,0x7a4aa0],sp:2,life:.4,s:.22});hurt(f,'poison',.7)});
+  if(a.k==='scorpion')later(.18,()=>{puff(f.g.position,{n:16,c:[0x8fdc4a,0x7a4aa0],sp:2,life:.4,s:.22});hurt(f,'poison',.95)});
   if(a.k==='golem')later(.35,()=>{slam(a.x,a.z);foes.filter(q=>Math.hypot(q.g.position.x-a.x,q.g.position.z-a.z)<2.6).forEach(q=>{push(q,.8);hurt(q,'stone',.45)})})}
 function slam(x,z){sfx('rock');if(Math.hypot(x-at.x,z-at.z)<5)shake=Math.max(shake,.2);const g=M(new T.RingGeometry(.8,1,36),flat(0xd9c6a4,{transparent:true,side:T.DoubleSide}),x,GY+.06,z);g.rotation.x=-Math.PI/2;g.userData.own=1;addFx(g,.45,k=>{g.scale.setScalar(.4+k*2.3);g.material.opacity=1-k});puff(V(x,GY+.1,z),{n:26,c:[0xb9a994,0x8b98a0],sp:3,up:1.4,g:7,life:.7,s:.24,solid:.8})}
 const GAP=100;let castAt=-GAP;                            // 어떤 마법이든 쓰고 나면 0.1초 동안은 다른 마법을 못 씀
@@ -1467,7 +1467,7 @@ function marks(){const W=innerWidth,H=innerHeight;for(const a of allPets()){cons
     const x=clamp(W/2+Math.cos(a)*W,28,W-28),y=clamp(H/2+Math.sin(a)*H,phone.matches?W>H?80:200:170,H-(phone.matches?W>H?170:230:230));f.m.style.transform=`translate(${x}px,${y}px)`;f.edge.style.transform=`rotate(${a}rad)`}}}
 window.__g={bgm,get ctx(){return ac},petOf,get VER(){return VER},MAPS,wallGap,lavaGap,spotOf,HOMING,ball(){return fx.length},get soar(){return +soar.toFixed(2)},get fly2(){return Math.hypot(vel.x,vel.z)},refresh,get ears(){return rec},cast,get v(){const e=new T.Euler().setFromQuaternion(cam.quaternion,'YXZ');return{yaw:+(e.y/rad).toFixed(1),pitch:+(e.x/rad).toFixed(1),roll:+(e.z/rad).toFixed(1),fov:+cam.fov.toFixed(1)}},get s(){return{state,ar,gyro,hp,score,wave,foes:foes.map(f=>[f.k,+f.r.toFixed(1),+f.a.toFixed(2),f.hp|0]),fx:fx.length,want}},skip(w){clear();wave=w-1;left=0;ready=0;nextWave()},heal(){hp=100},look(a){yaw=-a},face(i){const f=[...pvp.fs.values()].find(f=>f.name===i);yaw=Math.atan2(-(f.x-at.x),-(f.z-at.z));pitch=0},put(x,z){at.x=x;at.z=z},turnTo(x,z){yaw=Math.atan2(-(x-at.x),-(z-at.z));pitch=0},hurt(n){hp-=n},get al(){return allies.map(a=>[a.k,a.m.textContent,Math.round(a.hp),+a.x.toFixed(1),+a.z.toFixed(1),+a.t.toFixed(1)])},get foePets(){return pvp?[...pvp.fs.values()].flatMap(f=>[...f.pets.values()].map(a=>[a.k,a.m.textContent,a.hp,+a.x.toFixed(1),+a.z.toFixed(1)])):[]},cd0(){cds={};castAt=-1e3},tilt(p){pitch=p},look2(y){yaw=y;pitch=0},age(t){allies.forEach(a=>a.t=t)},hurtPet(i,d){hurtPet(allies[i],d)},pose(x,z,ry,go=0,hop){const a=allies.at(-1);Object.assign(a,{x,z,t:15,cd:99});for(const[k,v]of Object.entries({ry,mv:go,...(hop===undefined?{}:{hop})}))Object.defineProperty(a,k,{get:()=>v,set(){},configurable:true})},get fly(){return fly},get pv(){if(!pvp)return pvp;const a=[...pvp.fs.values()];return{name:a[0].name,ohp:a[0].hp,end:pvp.end,froz:pvp.froz>0,rd:my.rd,out:pvp.out,fs:a.map(f=>[f.name,f.hp,f.out?1:0,+f.x.toFixed(1),+f.z.toFixed(1),+f.yaw.toFixed(2)])}},rush(){ready=.01},get at(){return[+at.x.toFixed(2),+at.z.toFixed(2)]},get fp(){return foes.map(f=>[+f.g.position.x.toFixed(2),+f.g.position.z.toFixed(2)])},got,setLook,get look(){return look},vox,pack,unpack,funny,stretch,VOICE,babble,LIVE,get clips(){return Object.keys(clips)}};
 /* 어떤 버전인지 보여 주고, 공개 웹페이지에서는 기기에 남은 예전 화면이면 새로 받게 한다 */
-const VER='12월 26일-3',PUB='wolfmaster957.github.io/ar';
+const VER='12월 26일-4',PUB='wolfmaster957.github.io/ar';
 $('ver').textContent=`버전 ${VER} · `+(onClaude()?'Claude에서 연 화면':'로그인 없이 친구들과 PvP를 할 수 있어요');
 if(onClaude()){$('pubN').hidden=false;$('pubN').textContent=`로그인 없이 친구와 하려면 두 사람 모두 이 주소로 들어가세요: ${PUB}`}
 else if(location.protocol==='https:'){const check=()=>fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(q=>q.ok?q.text():'').then(t=>{const v=t.match(/const VER='([^']+)'/)?.[1];if(!v||v===VER)return;
