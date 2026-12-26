@@ -247,8 +247,8 @@ const FK = Object.keys(FOE);
 /* 소환수: 앞에 붙인 이름과 소리가 가장 비슷한 것이 나온다. hp 체력 · life 머무는 시간(초) · v 빠르기 · h 떠 있는 높이 · guard 주인 앞 이만큼에 서서 막음 · dmg PvP에서 주는 피해 · cd 공격 간격 · near 공격하는 거리 */
 const PET={
   dragon:{n:'드래곤',al:['드래곤','드래건','용'],col:0x2f9a86,hp:30,life:18,v:2.4,h:1.4,s:.68,dmg:8,cd:2.4,near:10},
-  scorpion:{n:'스콜피온',al:['스콜피온','스콜피언','전갈'],col:0xd98a2b,hp:40,life:18,v:3.7,h:.3,s:.85,dmg:6,cd:1.6,near:1.5},
-  golem:{n:'골렘',al:['골렘','고렘','골룸'],col:0x7f929c,hp:110,life:22,v:4,h:.72,s:.84,dmg:13,cd:3,near:2.3,guard:2},
+  scorpion:{n:'스콜피온',al:['스콜피온','스콜피언','전갈'],col:0xd98a2b,hp:65,life:18,v:3.7,h:.3,s:.85,dmg:6,cd:1.6,near:1.5},
+  golem:{n:'골렘',al:['골렘','고렘','골룸'],col:0x7f929c,hp:110,life:22,v:4,h:.7,s:.8,dmg:13,cd:3,near:2.3,guard:2},
   fairy:{n:'요정',al:['요정','페어리'],col:0xff9db0,hp:20,life:20,v:3.4,h:1.35,s:.6,heal:5,cd:3,near:0}};
 const PK=Object.keys(PET);
 FOE.wiz={n:'마법사',weak:[],same:[],ally:'fire',col:0xcdaaf5}; // 온라인 대전 상대(소환·출현 목록 FK에는 없음)
@@ -579,74 +579,135 @@ function bolt(a,b,w){const g=new T.Group(),p=[];for(let i=0;i<=9;i++){const v=V(
    움직임과 체력은 주인의 기기가 정하고(allies), PvP에서는 그 결과(vm.al)를 다른 사람에게 보내 똑같이 그리게 한다(f.pets) */
 let allies=[],fly=0,petId=0;
 const petOf=name=>{let k=null,b=.5;if(name)for(const q of PK)for(const n of PET[q].al){const v=like(sound(n),sound(name),.3);if(v>b){b=v;k=q}}return k};
-/* 드래곤: 그림(앞·옆·뒤·위)을 보고 만든 각진 보석 느낌의 모델. 점과 면을 직접 만들고, 한 번 만든 모양은 계속 다시 쓴다.
-   앞이 +z, 땅이 y=-.58, 어깨쯤이 (0,0,0). rings: [y,z,가로 반지름,세로 반지름,x] */
-let dragonGeo=null;
-function dragonParts(){
-  if(dragonGeo)return dragonGeo;
-  const C=h=>new T.Color(h),v=(x,y,z)=>new T.Vector3(x,y,z),PALE=C(0xa6abe6),LILAC=C(0x8a8bd9),SHADE=C(0x6d64ba),BACK=C(0x6f6bd0),DARK=C(0x3a3478),NAVY=C(0x2b2a5c),BLUE=C(0x3d63e0),SKY=C(0x86d6ff),CLAW=C(0x2a2748),MEMD=C(0x2f2878),MEML=C(0x7c76e0);
-  const mix=(a,b,t)=>a.clone().lerp(b,t),make=()=>({p:[],c:[],line:[]});let seed=1;const jit=()=>{seed=(seed*16807)%2147483647;return .92+seed/2147483647*.16};
-  const tri=(B,a,b,c,ca,cb=ca,cc=ca,line=true)=>{const k=jit();for(const[q,e]of[[a,ca],[b,cb],[c,cc]]){B.p.push(q.x,q.y,q.z);B.c.push(Math.min(1,e.r*k),Math.min(1,e.g*k),Math.min(1,e.b*k));B.line.push(line)}};
-  const out=(B,o,a,b,c,...k)=>{const n=b.clone().sub(a).cross(c.clone().sub(a)),m=a.clone().add(b).add(c).divideScalar(3).sub(o);n.dot(m)<0?tri(B,a,c,b,k[0],k[2]||k[0],k[1]||k[0]):tri(B,a,b,c,...k)}; // 바깥쪽을 보게
-  const loft=(B,rs,n,col,turn=0)=>{const P=rs.map(q=>v(q[4]||0,q[0],q[1])),L=rs.map((q,i)=>{const d=P[Math.min(i+1,P.length-1)].clone().sub(P[Math.max(i-1,0)]).normalize(),u=Math.abs(d.x)>.75?v(0,0,1):v(1,0,0);u.addScaledVector(d,-u.dot(d)).normalize();const w=d.clone().cross(u);
-      return Array.from({length:n},(_,j)=>{const a=(j+turn)/n*6.28318;return P[i].clone().addScaledVector(u,Math.cos(a)*q[2]).addScaledVector(w,Math.sin(a)*q[3])})});
-    const face=(o,a,b,c)=>{const m=b.clone().sub(a).cross(c.clone().sub(a)).normalize(),g=a.clone().add(b).add(c).divideScalar(3);if(m.dot(g.clone().sub(o))<0)m.negate();out(B,o,a,b,c,col(m,g))};
-    for(let i=0;i<L.length-1;i++){const o=P[i].clone().lerp(P[i+1],.5);for(let j=0;j<n;j++){const k=(j+1)%n;if((i+j)%2){face(o,L[i][j],L[i][k],L[i+1][j]);face(o,L[i][k],L[i+1][k],L[i+1][j])}else{face(o,L[i][j],L[i][k],L[i+1][k]);face(o,L[i][j],L[i+1][k],L[i+1][j])}}}
-    for(const[e,f]of[[0,1],[L.length-1,L.length-2]])for(let j=0;j<n;j++)face(P[f],P[e],L[e][j],L[e][(j+1)%n])};
-  const gem=(B,a,b,w,th,c0,c1,side)=>{const d=b.clone().sub(a),l=d.length();d.normalize();const u=(side||v(1,0,0)).clone();u.addScaledVector(d,-u.dot(d)).normalize();const t=d.clone().cross(u),m=a.clone().addScaledVector(d,l*.22),q=[u.clone().multiplyScalar(w),t.clone().multiplyScalar(th),u.clone().multiplyScalar(-w),t.clone().multiplyScalar(-th)].map(e=>e.add(m)); // 뾰족한 보석·뿔·발톱
-    for(let i=0;i<4;i++){const e=i%2?.82:1.08,k=(i+1)%4,x=c0.clone().multiplyScalar(e),y=c1.clone().multiplyScalar(e);out(B,m,q[i],q[k],b,x,x,y);out(B,m,q[i],q[k],a,x,x,x)}};
-  const skin=(m,g)=>m.y<-.4?mix(LILAC,SHADE,.7):mix(PALE,LILAC,clamp(.45-m.y*.55-m.z*.25,0,1));
-  const B=make(),G=make(),A=make(),W=[make(),make()];
-  // 몸통, 목, 머리
-  loft(B,[[-.05,-.54,.09,.1],[-.03,-.38,.165,.18],[0,-.13,.145,.165],[.02,.1,.185,.215],[.05,.28,.19,.24],[.1,.42,.11,.16]],8,skin,.5);
-  loft(B,[[.06,.27,.15,.16],[.24,.36,.115,.12],[.4,.4,.092,.1],[.56,.44,.1,.11]],8,skin,.5);
-  loft(B,[[.64,.34,.09,.08],[.645,.45,.185,.135],[.615,.58,.168,.122],[.555,.71,.088,.08],[.525,.81,.05,.05]],8,skin,.5);
-  gem(B,v(0,.1,.42),v(0,-.2,.36),.12,.06,LILAC,SHADE);gem(B,v(0,.24,.4),v(0,-.06,.45),.11,.055,mix(PALE,LILAC,.5),LILAC);gem(B,v(0,.4,.44),v(0,.1,.49),.095,.045,PALE,LILAC); // 가슴 비늘
-  gem(B,v(0,.63,.7),v(0,1.04,.36),.08,.055,BLUE,SKY);for(const q of[-1,1])gem(B,v(q*.08,.7,.58),v(q*.14,.98,.27),.055,.042,BLUE,SKY); // 이마 보석
-  [[.7,.33,.86,.13],[.58,.33,.7,.1],[.46,.31,.55,.09],[.34,.27,.4,.05],[.23,.2,.3,.0]].forEach(([y,z,Y,Z],i)=>gem(B,v(0,y,z),v(0,Y,Z),.035,.055-i*.004,BLUE,SKY)); // 목덜미
-  for(let i=0;i<5;i++)gem(B,v(0,.16-i*.012,.06-i*.13),v(0,.25-i*.012,-.07-i*.13),.04,.045,BLUE,SKY); // 등
-  for(const q of[-1,1]){
-    loft(B,[[.74,.42,.052,.052,q*.085],[.88,.34,.046,.046,q*.13],[1.03,.24,.036,.036,q*.185],[1.12,.17,.03,.03,q*.205]],5,(m,g)=>mix(NAVY,BLUE,clamp((g.y-.8)/.4,0,1)));gem(B,v(q*.2,1.07,.2),v(q*.19,1.33,.05),.042,.036,BLUE,SKY);gem(B,v(q*.165,.93,.29),v(q*.25,1.05,.17),.03,.026,BLUE,SKY); // 뿔
-    gem(B,v(q*.13,.68,.45),v(q*.35,.86,.2),.075,.045,PALE,LILAC,v(0,1,0));gem(B,v(q*.15,.61,.47),v(q*.33,.62,.24),.065,.04,PALE,LILAC,v(0,1,0));gem(B,v(q*.13,.55,.48),v(q*.25,.46,.28),.055,.035,PALE,SHADE,v(0,1,0)); // 귀와 볼
-    loft(B,[[.02,.27,.085,.12,q*.15],[-.12,.235,.095,.11,q*.2],[-.27,.2,.066,.075,q*.215],[-.43,.25,.056,.058,q*.21],[-.53,.3,.075,.055,q*.21],[-.55,.4,.066,.034,q*.21]],7,skin);gem(B,v(q*.23,-.2,.18),v(q*.28,-.13,.02),.035,.03,PALE,SHADE); // 앞다리
-    loft(B,[[.02,-.34,.09,.13,q*.12],[-.13,-.3,.105,.155,q*.175],[-.27,-.25,.08,.1,q*.2],[-.4,-.38,.052,.056,q*.205],[-.5,-.37,.06,.055,q*.205],[-.55,-.24,.066,.034,q*.205]],7,skin); // 뒷다리
-    for(const z of[.42,-.22])for(const e of[-1,0,1])gem(B,v(q*.208+e*.045,-.54,z-.02),v(q*.208+e*.06,-.585,z+.1),.02,.022,CLAW,CLAW);
-    // 눈: 머리 옆면에 붙는 납작한 조각
-    const n=v(q*.8,.16,.58).normalize(),u=v(0,0,1);u.addScaledVector(n,-u.dot(n)).normalize();const w=v(0,1,0);w.addScaledVector(n,-w.dot(n)).normalize();const e=v(q*.139,.612,.638),at2=(x,y,k)=>e.clone().addScaledVector(u,x).addScaledVector(w,y).addScaledVector(n,k),pan=(ps,c,k,cc=c)=>{const m=at2(ps.reduce((a,p)=>a+p[0],0)/ps.length,ps.reduce((a,p)=>a+p[1],0)/ps.length,k);ps.forEach((p,i)=>{const o=ps[(i+1)%ps.length];tri(G,m,at2(...p,k),at2(...o,k),cc,c,c,false)})},disc=(x,y,rx,ry)=>Array.from({length:10},(_,i)=>[x+Math.cos(i*.62832)*rx,y+Math.sin(i*.62832)*ry]);
-    pan([[-.1,.052],[-.045,.074],[.03,.05],[.082,-.022],[.03,-.052],[-.04,-.05],[-.082,-.012]],C(0x1d1a48),.012);pan(disc(-.01,.004,.05,.046),C(0x2f5cf0),.017,C(0x8fe0ff));pan(disc(-.008,.006,.018,.034),C(0x12123a),.021);pan(disc(-.03,.026,.014,.014),C(0xffffff),.025);
-    tri(G,v(q*.03,.553,.845),v(q*.042,.545,.82),v(q*.045,.558,.815),NAVY,NAVY,NAVY,false)}
-  // 꼬리(뿌리가 원점)
-  const TZ=-.5,TY=-.04;loft(A,[[0,.04,.105,.11],[-.05,-.12,.092,.098],[-.15,-.29,.075,.078],[-.26,-.47,.058,.06],[-.34,-.67,.044,.046],[-.36,-.86,.033,.034],[-.32,-1.02,.024,.025]],7,skin);
-  [[.09,-.04],[.03,-.18],[-.07,-.33],[-.18,-.5],[-.275,-.68],[-.315,-.84]].forEach(([y,z],i)=>gem(A,v(0,y,z+.03),v(0,y+.075-i*.004,z-.13),.032-i*.003,.04-i*.004,BLUE,SKY));
-  gem(A,v(0,-.33,-1),v(0,-.13,-1.38),.1,.03,BLUE,SKY);for(const q of[-1,1])gem(A,v(q*.02,-.325,-1.02),v(q*.15,-.3,-.98),.035,.025,BLUE,SKY,v(0,0,1));
-  // 날개(어깨가 원점). 손목에서 부채처럼 펴지는 막 + 뼈대
-  [-1,1].forEach((q,i)=>{const D=W[i],X=(x,y,z)=>v(q*x,y,z),S=X(0,0,0),K=X(.44,.8,.12),E=X(.86,.66,-.24),Q=X(1.18,.1,-.7),M1=X(.92,.2,-.72),M2=X(.68,-.1,-.92),N1=X(.5,.16,-.68),N2=X(.28,-.04,-.62),O=X(.1,.1,-.34),R=X(0,-.02,-.2);
-    const ed=[[E,.45],[Q,1]],arc=(a,c,b,t0,t1)=>{const o=c.clone().multiplyScalar(2).sub(a.clone().add(b).multiplyScalar(.5));for(let k=1;k<=5;k++){const t=k/5;ed.push([a.clone().multiplyScalar((1-t)**2).addScaledVector(o,2*t*(1-t)).addScaledVector(b,t*t),t0+(t1-t0)*t-.5*t*(1-t)])}}; // 둥글게 파인 가장자리
-    arc(Q,M1,M2,1,1);arc(M2,N1,N2,1,.85);arc(N2,O,R,.85,.2);ed.push([S,.1]);ed.forEach(e=>e[1]=mix(MEMD,MEML,clamp(e[1],0,1)));for(let k=0;k<ed.length-1;k++)tri(D,K,ed[k][0],ed[k+1][0],MEMD,ed[k][1],ed[k+1][1],false);
-    const bone=(a,b,c,r0,r1,c0=DARK)=>{const m=a.clone().lerp(b,.5).add(c||v(0,0,0));loft(D,[[a.y,a.z,r0,r0,a.x],[m.y,m.z,(r0+r1)*.5,(r0+r1)*.5,m.x],[b.y,b.z,r1,r1,b.x]],4,(n,g)=>mix(c0,BACK,n.y>.2?.35:0))};
-    bone(S,K,X(-.05,-.02,-.05),.05,.036);bone(K,E,X(0,.03,.02),.034,.026,mix(DARK,BACK,.4));bone(E,Q,X(0,0,0),.026,.008,mix(DARK,BACK,.4));bone(K,M2,X(.05,.03,-.02),.026,.008);bone(K,N2,X(.02,.02,-.03),.024,.008);
-    gem(D,X(.42,.74,.08),X(.36,.95,.32),.05,.04,LILAC,PALE);gem(D,X(.42,.78,.1),X(.56,.98,-.1),.048,.036,LILAC,PALE);gem(D,X(.4,.8,.14),X(.24,.78,.22),.03,.03,LILAC,PALE); // 손목 갈고리
-    const inn=(a,b,c,x,y,z,o)=>{const n=b.clone().sub(a).cross(c.clone().sub(a)).normalize();return a.clone().multiplyScalar(x).addScaledVector(b,y).addScaledVector(c,z).addScaledVector(n,o)},rune=(t,ps)=>{for(const o of[.007,-.007]){const w=ps.map(p=>inn(...t,...p,o));for(let k=1;k<w.length-1;k++)tri(D.glow||=make(),w[0],w[k],w[k+1],SKY,BLUE,mix(SKY,BLUE,.5),false)}};
-    rune([K,Q,M1],[[.7,.24,.06],[.3,.42,.28],[.46,.26,.28]]);rune([K,Q,M1],[[.48,.44,.08],[.2,.58,.22],[.34,.45,.21]]);rune([K,M1,M2],[[.66,.26,.08],[.32,.28,.4],[.48,.4,.12]])});
-  const geo=(D,edge)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(D.p,3));g.setAttribute('color',new T.Float32BufferAttribute(D.c,3));g.computeVertexNormals();if(!edge)return[g];
-    const N=g.attributes.normal.array,m={},key=i=>[0,1,2].map(k=>Math.round(D.p[i*3+k]*500)).join(),o=[];for(let i=0;i<D.p.length/3;i++){if(!D.line[i])continue;const s=m[key(i)]||=v(0,0,0);s.add(v(N[i*3],N[i*3+1],N[i*3+2]))}
-    for(let i=0;i<D.p.length/3;i++){if(!D.line[i])continue;const s=m[key(i)].clone().normalize();o.push(D.p[i*3]+s.x*edge,D.p[i*3+1]+s.y*edge,D.p[i*3+2]+s.z*edge)}
-    const h=new T.BufferGeometry();h.setAttribute('position',new T.Float32BufferAttribute(o,3));return[g,h]};
-  return dragonGeo={body:geo(B,.012),eye:geo(G),tail:geo(A,.011),tailAt:[0,TY,TZ],wing:W.map(D=>[...geo(D,.01),...geo(D.glow)])}}
-function dragonModel(g){
-  const D=dragonParts(),put=(o,[a,h,l])=>{o.add(M(a,toon(0xffffff,{vertexColors:true,side:T.DoubleSide,emissive:0x0c0b24})));if(h)o.add(M(h,flat(0x1f1b4a,{side:T.BackSide})));if(l)o.add(M(l,flat(0xffffff,{vertexColors:true,side:T.DoubleSide})));return o};
-  put(g,D.body);g.add(M(D.eye[0],flat(0xffffff,{vertexColors:true,side:T.DoubleSide})));
-  const t=put(new T.Group(),D.tail);t.position.set(...D.tailAt);t.userData.sway=1;g.add(t);
-  [-1,1].forEach((q,i)=>{const w=put(new T.Group(),D.wing[i]);w.position.set(q*.1,.15,.1);w.userData.beat=q;g.add(w)})}
+/* ───────── 소환수 모델 (드래곤·스콜피온·골렘) ─────────
+   그림(앞·옆·뒤·위)을 보고 점과 면을 직접 만든 각진 모델. 앞이 +z.
+   몸을 여러 조각(part)으로 나누고 관절 위치(pivot)에 묶어서 RIG가 움직인다. 한 번 만든 모양은 계속 다시 쓴다.
+   loft의 고리 하나 = [y, z, 가로 반지름, 세로 반지름, x] */
+const VC=h=>new T.Color(h),v3=(x,y,z)=>new T.Vector3(x,y,z),mix=(a,b,t)=>a.clone().lerp(b,clamp(t,0,1));
+let seed=1;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const buf=()=>({p:[],c:[],line:[]});
+function tri(B,a,b,c,ca,cb=ca,cc=ca,line=true){const k=.92+rnd()*.16;for(const[q,e]of[[a,ca],[b,cb],[c,cc]]){B.p.push(q.x,q.y,q.z);B.c.push(Math.min(1,e.r*k),Math.min(1,e.g*k),Math.min(1,e.b*k));B.line.push(line)}}
+function out(B,o,a,b,c,...k){const n=b.clone().sub(a).cross(c.clone().sub(a)),m=a.clone().add(b).add(c).divideScalar(3).sub(o);n.dot(m)<0?tri(B,a,c,b,k[0],k[2]||k[0],k[1]||k[0]):tri(B,a,b,c,...k)} // 면이 바깥쪽을 보게
+function face(B,o,a,b,c,col){const m=b.clone().sub(a).cross(c.clone().sub(a)).normalize(),g=a.clone().add(b).add(c).divideScalar(3);if(m.dot(g.clone().sub(o))<0)m.negate();out(B,o,a,b,c,col(m,g))}
+function loft(B,rs,n,col,turn=0){const P=rs.map(q=>v3(q[4]||0,q[0],q[1])),L=rs.map((q,i)=>{const d=P[Math.min(i+1,P.length-1)].clone().sub(P[Math.max(i-1,0)]).normalize(),u=Math.abs(d.x)>.75?v3(0,0,1):v3(1,0,0);u.addScaledVector(d,-u.dot(d)).normalize();const w=d.clone().cross(u);
+    return Array.from({length:n},(_,j)=>{const a=(j+turn)/n*6.28318;return P[i].clone().addScaledVector(u,Math.cos(a)*q[2]).addScaledVector(w,Math.sin(a)*q[3])})});
+  for(let i=0;i<L.length-1;i++){const o=P[i].clone().lerp(P[i+1],.5);for(let j=0;j<n;j++){const k=(j+1)%n,[a,b,c,d]=[L[i][j],L[i][k],L[i+1][j],L[i+1][k]];if((i+j)%2){face(B,o,a,b,c,col);face(B,o,b,d,c,col)}else{face(B,o,a,b,d,col);face(B,o,a,d,c,col)}}}
+  for(const[e,f]of[[0,1],[L.length-1,L.length-2]])for(let j=0;j<n;j++)face(B,P[f],P[e],L[e][j],L[e][(j+1)%n],col)}
+/* 뾰족한 보석·뿔·발톱: a에서 b로. at은 가장 굵은 곳 */
+function shard(B,a,b,w,th,c0,c1,side,at=.22){const d=b.clone().sub(a),l=d.length();d.normalize();const u=(side||v3(1,0,0)).clone();u.addScaledVector(d,-u.dot(d)).normalize();const t=d.clone().cross(u),m=a.clone().addScaledVector(d,l*at),q=[u.clone().multiplyScalar(w),t.clone().multiplyScalar(th),u.clone().multiplyScalar(-w),t.clone().multiplyScalar(-th)].map(e=>e.add(m));
+  for(let i=0;i<4;i++){const e=i%2?.82:1.08,k=(i+1)%4,x=c0.clone().multiplyScalar(e),y=c1.clone().multiplyScalar(e);out(B,m,q[i],q[k],b,x,x,y);out(B,m,q[i],q[k],a,x,x,x)}}
+/* 울퉁불퉁한 바위 */
+function rock(B,c,r,col,big){const g=big?new T.IcosahedronGeometry(1,1):new T.DodecahedronGeometry(1),A=g.attributes.position,o=v3(...c),m={},R0=new T.Euler(rnd()*.5-.25,rnd()*3,rnd()*.5-.25),at=i=>{const q=v3(A.getX(i),A.getY(i),A.getZ(i)),k=[q.x,q.y,q.z].map(e=>Math.round(e*50)).join();return m[k]||=q.applyEuler(R0).set(...[q.x,q.y,q.z].map(e=>Math.sign(e)*Math.abs(e)**.68)).multiplyScalar(.86+rnd()*.26).multiply(v3(...r)).add(o)};
+  for(let i=0;i<A.count;i+=3)face(B,o,at(i),at(i+1),at(i+2),col);g.dispose()}
+function geoOf(D){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(D.p,3));g.setAttribute('color',new T.Float32BufferAttribute(D.c,3));g.computeVertexNormals();return g}
+/* 테두리: 살짝 부풀린 겉껍질 */
+function hullOf(L,edge){const m={},o=[],key=(p,i)=>[0,1,2].map(k=>Math.round(p[i*3+k]*500)).join();for(const[D,g]of L){const N=g.attributes.normal.array;D.line.forEach((l,i)=>{if(l)(m[key(D.p,i)]||=v3(0,0,0)).add(v3(N[i*3],N[i*3+1],N[i*3+2]))})}
+  for(const[D]of L)D.line.forEach((l,i)=>{if(!l)return;const n=m[key(D.p,i)].clone().normalize();o.push(D.p[i*3]+n.x*edge,D.p[i*3+1]+n.y*edge,D.p[i*3+2]+n.z*edge)});const h=new T.BufferGeometry();h.setAttribute('position',new T.Float32BufferAttribute(o,3));return h}
+/* 조각 모음: part(이름, 관절, 부모, 그리는 함수(빛을 받는 면, 스스로 빛나는 면)) */
+function kit(edge){const L=[],by={};return{L,part(n,pv,up,f,warp){const B=buf(),G=buf();f(B,G);for(const D of[B,G])for(let i=0;i<D.p.length;i+=3){let q=v3(D.p[i],D.p[i+1],D.p[i+2]);if(warp)q=warp(q);D.p[i]=q.x-pv[0];D.p[i+1]=q.y-pv[1];D.p[i+2]=q.z-pv[2]}
+  const has=[],q={n,up,at:pv.map((e,i)=>e-(up?by[up].pv[i]:0)),pv};if(B.p.length)has.push([B,q.lit=geoOf(B)]);if(G.p.length)has.push([G,q.glow=geoOf(G)]);if(has.length)q.edge=hullOf(has,edge);by[n]=q;L.push(q)}}}
+const MADE={};
+function rigged(g,k){const L=MADE[k]||=PARTS[k](),lit=toon(0xffffff,{vertexColors:true,side:T.DoubleSide,emissive:0x0c0b24}),glow=flat(0xffffff,{vertexColors:true,side:T.DoubleSide}),edge=flat(k==='golem'?0x1c1a33:0x1f1b4a,{side:T.BackSide}),rig={};
+  for(const q of L){const o=rig[q.n]=new T.Group();o.position.set(...q.at);if(q.lit)o.add(M(q.lit,lit));if(q.glow)o.add(M(q.glow,glow));if(q.edge)o.add(M(q.edge,edge));(q.up?rig[q.up]:g).add(o)}
+  g.userData.rig=rig}
+const two=f=>[-1,1].forEach(q=>f(q,q<0?'L':'R'));
+const PARTS={
+  dragon(){ // 머리와 눈이 크고 몸이 작은 어린 용
+    seed=1;const K=kit(.011),v=v3,PALE=VC(0xa6abe6),LILAC=VC(0x8a8bd9),SHADE=VC(0x6d64ba),BACK=VC(0x6f6bd0),DARK=VC(0x3a3478),NAVY=VC(0x2b2a5c),BLUE=VC(0x3d63e0),SKY=VC(0x86d6ff),CLAW=VC(0x2a2748),MEMD=VC(0x2f2878),MEML=VC(0x7c76e0);
+    const skin=m=>m.y<-.4?mix(LILAC,SHADE,.7):mix(PALE,LILAC,.45-m.y*.55-m.z*.25);
+    K.part('body',[0,0,0],'',B=>{loft(B,[[-.03,-.45,.1,.11],[-.02,-.32,.175,.185],[0,-.1,.165,.18],[.01,.1,.19,.215],[.04,.27,.19,.225],[.08,.38,.11,.15]],8,skin,.5);
+      shard(B,v(0,.08,.38),v(0,-.2,.32),.12,.06,LILAC,SHADE);shard(B,v(0,.2,.36),v(0,-.06,.42),.11,.055,mix(PALE,LILAC,.5),LILAC);
+      for(let i=0;i<5;i++)shard(B,v(0,.16-i*.012,.05-i*.115),v(0,.245-i*.012,-.07-i*.115),.038,.045,BLUE,SKY)});
+    K.part('neck',[0,.08,.28],'body',B=>{loft(B,[[.05,.26,.145,.155],[.19,.33,.12,.125],[.33,.37,.105,.11],[.46,.39,.11,.11]],8,skin,.5);shard(B,v(0,.37,.42),v(0,.1,.45),.09,.045,PALE,LILAC);[[.41,.29,.5,.14],[.3,.26,.37,.1],[.19,.21,.26,.05]].forEach(([y,z,Y,Z])=>shard(B,v(0,y,z),v(0,Y,Z),.034,.05,BLUE,SKY))});
+    // 머리는 큼직하게(1.42배), 주둥이는 짧게
+    const J=[0,.43,.38],warp=q=>v(q.x*1.42+J[0],(q.y-.55)*1.42+J[1],((q.z>.58?.58+(q.z-.58)*.7:q.z)-.44)*1.42+J[2]),H=(x,y,z)=>v(x*.95,.72+(y-.72)*.68,.42+(z-.42)*.68);
+    K.part('head',J,'neck',(B,G)=>{
+      loft(B,[[.64,.34,.095,.09],[.65,.45,.185,.148],[.622,.58,.17,.135],[.56,.71,.1,.088],[.53,.81,.058,.054]],8,skin,.5);
+      shard(B,v(0,.63,.69),v(0,.95,.33),.078,.055,BLUE,SKY);two(q=>shard(B,v(q*.08,.7,.58),v(q*.14,.91,.28),.053,.042,BLUE,SKY));shard(B,v(0,.7,.34),v(0,.8,.16),.036,.05,BLUE,SKY);shard(B,v(0,.6,.33),v(0,.66,.15),.034,.045,BLUE,SKY);
+      two(q=>{const h=[[.74,.42,.056,.056,.085],[.88,.34,.05,.05,.13],[1.03,.24,.04,.04,.185],[1.12,.17,.033,.033,.205]].map(e=>{const p=H(e[4],e[0],e[1]);return[p.y,p.z,e[2]*.9,e[3]*.9,p.x*q]});loft(B,h,5,(m,g)=>mix(NAVY,BLUE,(g.y-.75)/.28));const P=(x,y,z)=>{const p=H(x,y,z);p.x*=q;return p};shard(B,P(.2,1.07,.2),P(.19,1.36,.03),.04,.035,BLUE,SKY);shard(B,P(.165,.93,.29),P(.25,1.07,.15),.03,.026,BLUE,SKY);
+        shard(B,v(q*.13,.68,.45),v(q*.33,.83,.24),.072,.045,PALE,LILAC,v(0,1,0));shard(B,v(q*.15,.61,.47),v(q*.3,.62,.29),.06,.04,PALE,LILAC,v(0,1,0));shard(B,v(q*.13,.55,.48),v(q*.23,.48,.32),.05,.035,PALE,SHADE,v(0,1,0));
+        const n=v(q*.8,.16,.58).normalize(),u=v(0,0,1);u.addScaledVector(n,-u.dot(n)).normalize();const w=v(0,1,0);w.addScaledVector(n,-w.dot(n)).normalize();const e=v(q*.145,.625,.628),E=1.22,at=(x,y,k)=>e.clone().addScaledVector(u,x*E).addScaledVector(w,y*E).addScaledVector(n,k);
+        const pan=(ps,c,k,cc=c)=>{const m=at(ps.reduce((a,p)=>a+p[0],0)/ps.length,ps.reduce((a,p)=>a+p[1],0)/ps.length,k);ps.forEach((p,i)=>{const o=ps[(i+1)%ps.length];tri(G,m,at(...p,k),at(...o,k),cc,c,c,false)})},disc=(x,y,rx,ry)=>Array.from({length:12},(_,i)=>[x+Math.cos(i*.5236)*rx,y+Math.sin(i*.5236)*ry]);
+        pan([[-.098,.05],[-.05,.082],[.025,.066],[.08,-.01],[.045,-.056],[-.03,-.064],[-.082,-.02]],VC(0x1d1a48),.014);pan(disc(-.01,.004,.056,.056),VC(0x2f5cf0),.019,VC(0x8fe0ff));pan(disc(-.008,.006,.022,.038),VC(0x12123a),.023);pan(disc(-.032,.03,.018,.018),VC(0xffffff),.027);pan(disc(.018,-.026,.008,.008),VC(0xd8f2ff),.027);
+        tri(G,v(q*.032,.56,.862),v(q*.046,.55,.835),v(q*.05,.566,.828),NAVY,NAVY,NAVY,false)})},warp);
+    two((q,n)=>{
+      const toes=(B,z)=>{for(const e of[-1,0,1])shard(B,v(q*.215+e*.05,-.465,z-.02),v(q*.215+e*.066,-.505,z+.09),.021,.023,CLAW,CLAW)};
+      K.part('fu'+n,[q*.15,0,.24],'body',B=>{loft(B,[[.04,.25,.08,.11,q*.14],[-.1,.215,.098,.112,q*.19],[-.25,.19,.066,.074,q*.21]],7,skin);shard(B,v(q*.23,-.17,.17),v(q*.28,-.11,.03),.034,.03,PALE,SHADE)});
+      K.part('fl'+n,[q*.21,-.22,.19],'fu'+n,B=>{loft(B,[[-.2,.19,.066,.07,q*.21],[-.34,.235,.064,.066,q*.212],[-.44,.28,.084,.062,q*.215],[-.475,.385,.078,.038,q*.215]],7,skin);toes(B,.4)});
+      K.part('hu'+n,[q*.13,0,-.27],'body',B=>loft(B,[[.03,-.29,.09,.13,q*.12],[-.1,-.25,.115,.155,q*.175],[-.24,-.19,.08,.095,q*.2]],7,skin));
+      K.part('hl'+n,[q*.2,-.2,-.19],'hu'+n,B=>{loft(B,[[-.18,-.19,.076,.085,q*.2],[-.31,-.31,.058,.062,q*.207],[-.42,-.3,.074,.06,q*.212],[-.475,-.18,.078,.038,q*.215]],7,skin);toes(B,-.165)})});
+    const fin=(B,l)=>l.forEach(([y,z],i)=>shard(B,v(0,y,z+.03),v(0,y+.07,z-.12),.03,.038,BLUE,SKY));
+    K.part('t1',[0,-.03,-.42],'body',B=>{loft(B,[[-.02,-.4,.105,.11],[-.06,-.54,.09,.095],[-.13,-.69,.074,.077]],7,skin);fin(B,[[.055,-.46],[-.005,-.6]])});
+    K.part('t2',[0,-.12,-.68],'t1',B=>{loft(B,[[-.115,-.66,.075,.078],[-.2,-.82,.059,.061],[-.25,-.98,.046,.048]],7,skin);fin(B,[[-.09,-.73],[-.175,-.88]])});
+    K.part('t3',[0,-.245,-.97],'t2',B=>{loft(B,[[-.243,-.95,.047,.049],[-.265,-1.09,.035,.036],[-.23,-1.23,.025,.026]],7,skin);fin(B,[[-.225,-1.03]]);shard(B,v(0,-.24,-1.2),v(0,-.05,-1.56),.1,.03,BLUE,SKY);two(q=>shard(B,v(q*.02,-.235,-1.22),v(q*.15,-.21,-1.18),.035,.025,BLUE,SKY,v(0,0,1)))});
+    two((q,n)=>K.part('w'+n,[0,0,0],'body',(D,G)=>{const X=(x,y,z)=>v(q*x*.9,y*.88,z*.88),S=X(0,0,0),P=X(.44,.8,.12),E=X(.86,.66,-.24),Q=X(1.18,.1,-.7),M1=X(.92,.2,-.72),M2=X(.68,-.1,-.92),N1=X(.5,.16,-.68),N2=X(.28,-.04,-.62),O=X(.1,.1,-.34),R=X(0,-.02,-.2);
+      const ed=[[E,.45],[Q,1]],arc=(a,c,b,t0,t1)=>{const o=c.clone().multiplyScalar(2).sub(a.clone().add(b).multiplyScalar(.5));for(let k=1;k<=5;k++){const t=k/5;ed.push([a.clone().multiplyScalar((1-t)**2).addScaledVector(o,2*t*(1-t)).addScaledVector(b,t*t),t0+(t1-t0)*t-.5*t*(1-t)])}}; // 둥글게 파인 가장자리
+      arc(Q,M1,M2,1,1);arc(M2,N1,N2,1,.85);arc(N2,O,R,.85,.2);ed.push([S,.1]);ed.forEach(e=>e[1]=mix(MEMD,MEML,e[1]));for(let k=0;k<ed.length-1;k++)tri(D,P,ed[k][0],ed[k+1][0],MEMD,ed[k][1],ed[k+1][1],false);
+      const bone=(a,b,c,r0,r1,c0=DARK)=>{const m=a.clone().lerp(b,.5).add(c||v(0,0,0));loft(D,[[a.y,a.z,r0,r0,a.x],[m.y,m.z,(r0+r1)*.5,(r0+r1)*.5,m.x],[b.y,b.z,r1,r1,b.x]],4,n=>mix(c0,BACK,n.y>.2?.35:0))},lead=mix(DARK,BACK,.4);
+      bone(S,P,X(-.05,-.02,-.05),.05,.036);bone(P,E,X(0,.03,.02),.034,.026,lead);bone(E,Q,null,.026,.008,lead);bone(P,M2,X(.05,.03,-.02),.026,.008);bone(P,N2,X(.02,.02,-.03),.024,.008);
+      shard(D,X(.42,.74,.08),X(.36,.95,.32),.05,.04,LILAC,PALE);shard(D,X(.42,.78,.1),X(.56,.98,-.1),.048,.036,LILAC,PALE);shard(D,X(.4,.8,.14),X(.24,.78,.22),.03,.03,LILAC,PALE); // 손목 갈고리
+      const inn=(a,b,c,x,y,z,o)=>{const n=b.clone().sub(a).cross(c.clone().sub(a)).normalize();return a.clone().multiplyScalar(x).addScaledVector(b,y).addScaledVector(c,z).addScaledVector(n,o)},rune=(t,ps)=>{for(const o of[.007,-.007]){const w=ps.map(p=>inn(...t,...p,o));tri(G,w[0],w[1],w[2],SKY,BLUE,mix(SKY,BLUE,.5),false)}};
+      rune([P,Q,M1],[[.7,.24,.06],[.3,.42,.28],[.46,.26,.28]]);rune([P,Q,M1],[[.48,.44,.08],[.2,.58,.22],[.34,.45,.21]]);rune([P,M1,M2],[[.66,.26,.08],[.32,.28,.4],[.48,.4,.12]])}));
+    two((q,n)=>K.L.find(e=>e.n==='w'+n).at=[q*.1,.14,.08]);
+    return K.L},
+  scorpion(){ // 어두운 보라 갑옷. 땅은 y=-.3
+    seed=7;const K=kit(.01),v=v3,D0=VC(0x18142f),D1=VC(0x2e2858),D2=VC(0x423a78),VI=VC(0x6a34d8),VL=VC(0xb488ff),PINK=VC(0xe58bff),shell=m=>m.y>.35?mix(D1,D2,(m.y-.35)*1.3):mix(D0,D1,.4+m.y*.8);
+    K.part('body',[0,0,0],'',(B,G)=>{ // 겹겹이 포갠 등딱지
+      [[.36,.2,.13,.21],[.24,.24,.155,.2],[.1,.255,.165,.19],[-.04,.24,.155,.18],[-.17,.205,.14,.17],[-.29,.16,.12,.17]].forEach(([z,w,h,l],i)=>{loft(B,[[.035+i*.012,z+.02,w*.8,h*.78],[.045+i*.012,z-l*.55,w,h],[.05+i*.012,z-l,w*.9,h*.86]],8,shell,.5);shard(B,v(0,.05+h*.8+i*.012,z-.02),v(0,.09+h+i*.012,z-l*1.05),.05,.03,D2,i%2?D2:VI)})});
+    K.part('head',[0,.04,.36],'body',(B,G)=>{loft(B,[[.05,.3,.185,.13],[.05,.44,.2,.135],[.02,.58,.135,.095],[-.035,.7,.05,.045]],8,shell,.5);
+      shard(B,v(0,.13,.4),v(0,-.09,.8),.07,.04,VI,VL);shard(B,v(0,.17,.34),v(0,.13,.58),.075,.035,D2,VI);two(q=>{shard(B,v(q*.13,.1,.46),v(q*.29,.2,.24),.065,.045,D1,D2,v(0,1,0));shard(B,v(q*.1,.12,.5),v(q*.17,.25,.36),.045,.035,D1,D2);shard(B,v(q*.08,-.03,.6),v(q*.07,-.12,.74),.035,.03,D1,VI);
+        const a=[v(q*.06,.03,.685),v(q*.125,.115,.615),v(q*.205,.115,.5),v(q*.17,.045,.565)];a.forEach(p=>{p.x+=q*.012;p.z+=.02;p.y+=.012});tri(G,a[0],a[1],a[3],PINK,VL,PINK,false);tri(G,a[1],a[2],a[3],VL,VI,PINK,false)})}); // 치켜뜬 눈
+    two((q,n)=>{
+      K.part('arm'+n,[q*.17,.03,.4],'body',B=>{loft(B,[[.03,.38,.06,.06,q*.15],[.09,.46,.075,.075,q*.3],[.06,.52,.06,.06,q*.42]],6,shell);loft(B,[[.07,.5,.06,.06,q*.4],[.04,.6,.082,.082,q*.52],[0,.66,.06,.06,q*.56]],6,shell)});
+      K.part('claw'+n,[q*.55,0,.64],'arm'+n,B=>{loft(B,[[0,.6,.08,.08,q*.55],[-.01,.72,.175,.15,q*.6],[-.03,.86,.165,.14,q*.61],[-.05,.97,.09,.09,q*.62]],7,shell);loft(B,[[-.03,.86,.09,.1,q*.69],[-.05,1,.078,.085,q*.7],[-.08,1.1,.055,.06,q*.655]],6,shell);shard(B,v(q*.695,-.055,1.0),v(q*.47,-.15,1.3),.082,.078,VI,VL,v(0,1,0));shard(B,v(q*.66,.09,.72),v(q*.72,.14,.98),.06,.04,D2,VI)}); // 집게
+      K.part('pin'+n,[q*.52,-.04,.84],'claw'+n,B=>{loft(B,[[-.04,.8,.07,.08,q*.52],[-.05,.92,.07,.075,q*.46],[-.07,1,.05,.055,q*.44]],6,shell);shard(B,v(q*.455,-.06,.93),v(q*.45,-.14,1.17),.066,.062,VI,VL,v(0,1,0))});
+      for(let i=0;i<4;i++){const z=.24-i*.15,k=[.2,.05,-.1,-.27][i],R=1-Math.abs(i-1.5)*.03;K.part('leg'+n+i,[q*.18,.02,z],'body',B=>{const x=e=>q*e*R;loft(B,[[.02,z,.05,.05,x(.16)],[.13,z+k*.35,.056,.056,x(.34)],[.2,z+k*.6,.042,.042,x(.47)]],5,shell);loft(B,[[.21,z+k*.58,.045,.045,x(.45)],[.1,z+k*.85,.05,.05,x(.62)],[-.05,z+k*1.05,.034,.034,x(.71)]],5,shell);shard(B,v(x(.695),-.02,z+k*1.02),v(x(.79),-.3,z+k*1.2),.034,.034,D1,VI,null,.2)})}});
+    // 꼬리: 마디 다섯에 독침
+    const P=[[.12,-.42],[.3,-.55],[.5,-.6],[.7,-.53],[.84,-.37],[.89,-.17]];
+    for(let i=0;i<5;i++){const[a,b]=[P[i],P[i+1]],e=.125-i*.008,t=(k,f)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,e*f,e*f];K.part('s'+i,[0,...a],i?'s'+(i-1):'body',B=>loft(B,[t(-.08,.62),t(.35,1.08),t(.72,1.02),t(1.08,.6)],7,shell,.5))}
+    K.part('sting',[0,.89,-.17],'s4',B=>{loft(B,[[.89,-.2,.075,.075],[.895,-.08,.125,.12],[.86,.04,.105,.1],[.8,.11,.07,.065]],7,shell,.5);shard(B,v(0,.88,-.02),v(0,.52,.27),.09,.085,VI,VL,null,.3);two(q=>shard(B,v(q*.05,.9,-.05),v(q*.09,.76,.13),.045,.04,D2,VI))});
+    return K.L},
+  golem(){ // 보랏빛 돌과 파란 수정. 땅은 y=-.69
+    seed=11;const K=kit(.012),v=v3,S0=VC(0x2b2a48),S1=VC(0x474870),S2=VC(0x5d5f8c),BL=VC(0x3f86f0),SK=VC(0xa4e2ff),st=m=>m.y>0?mix(S1,S2,m.y*1.1):mix(S1,S0,-m.y*1.1),cr=(G,c,h,w,d,tilt=0)=>shard(G,v(c[0]-tilt*h,c[1]-h,c[2]),v(c[0]+tilt*h,c[1]+h,c[2]),w,d,BL,SK,v(1,0,0),.42); // cr: 박힌 수정
+    K.part('hip',[0,-.18,0],'',B=>{rock(B,[0,-.17,0],[.2,.13,.16],st);rock(B,[0,-.04,0],[.17,.11,.14],st)});
+    K.part('chest',[0,-.02,0],'hip',(B,G)=>{rock(B,[0,.1,.03],[.23,.15,.18],st);rock(B,[0,.34,-.12],[.4,.27,.22],st,1);two(q=>{rock(B,[q*.18,.29,.11],[.22,.18,.17],st);rock(B,[q*.3,.55,-.05],[.16,.15,.18],st);shard(B,v(q*.27,.55,-.02),v(q*.3,.86,-.08),.12,.1,S1,S2,null,.35);cr(G,[q*.34,.42,.26],.06,.035,.04,q*.4)});
+      shard(G,v(0,.05,.3),v(0,.5,.27),.12,.09,BL,SK,null,.55);shard(G,v(0,.42,-.3),v(0,.86,-.27),.07,.07,BL,SK,null,.4)});
+    K.part('head',[0,.48,.14],'chest',(B,G)=>{rock(B,[0,.6,.17],[.155,.135,.14],st);rock(B,[0,.475,.235],[.115,.075,.1],st);shard(B,v(0,.63,.28),v(0,.5,.36),.045,.04,S2,S1);
+      two(q=>{shard(B,v(q*.02,.625,.33),v(q*.2,.72,.2),.045,.04,S2,S1,v(0,1,0));shard(B,v(q*.1,.64,.16),v(q*.23,.83,.06),.07,.06,S1,S2);shard(B,v(q*.1,.47,.24),v(q*.17,.58,.2),.05,.045,S1,S2);
+        const a=[v(q*.035,.575,.345),v(q*.06,.61,.345),v(q*.145,.645,.285),v(q*.125,.59,.3)];tri(G,a[0],a[1],a[3],SK,SK,BL,false);tri(G,a[1],a[2],a[3],SK,BL,SK,false)}); // 빛나는 눈
+      for(let i=-2;i<3;i++)tri(G,v(i*.03-.014,.5+Math.abs(i)*.009,.352-Math.abs(i)*.012),v(i*.03+.014,.5+Math.abs(i)*.009,.352-Math.abs(i)*.012),v(i*.03,.465+Math.abs(i)*.012,.356-Math.abs(i)*.012),SK,SK,BL,false);
+      shard(G,v(0,.62,.2),v(0,1.02,.08),.075,.06,BL,SK,null,.35)});
+    two((q,n)=>{
+      K.part('arm'+n,[q*.4,.42,0],'chest',(B,G)=>{rock(B,[q*.52,.42,0],[.23,.18,.21],st);rock(B,[q*.45,.54,-.04],[.17,.1,.17],st);rock(B,[q*.63,.2,0],[.115,.15,.115],st);shard(G,v(q*.58,.48,.04),v(q*.72,.72,.0),.06,.05,BL,SK,null,.4)});
+      K.part('fist'+n,[q*.66,.12,0],'arm'+n,(B,G)=>{rock(B,[q*.77,-.02,.0],[.2,.19,.2],st);rock(B,[q*.8,-.2,.03],[.22,.2,.22],st);rock(B,[q*.8,.1,-.02],[.16,.13,.17],st);rock(B,[q*.79,-.42,.05],[.19,.14,.18],st);for(let i=0;i<3;i++)rock(B,[q*(.68+i*.115),-.5,.2],[.07,.115,.085],st);rock(B,[q*.6,-.4,.12],[.07,.1,.09],st);
+        cr(G,[q*.84,-.14,.28],.14,.085,.085,q*.15);cr(G,[q*.68,.05,.24],.08,.05,.06,-q*.3);shard(G,v(q*.93,-.16,.06),v(q*1.1,.02,.04),.06,.06,BL,SK,null,.45);shard(G,v(q*.92,-.02,-.12),v(q*1.03,.14,-.16),.045,.045,BL,SK,null,.45);cr(G,[q*.7,-.27,.27],.06,.035,.04,q*.6)}); // 커다란 주먹
+      K.part('leg'+n,[q*.16,-.24,0],'hip',(B,G)=>{rock(B,[q*.2,-.31,.01],[.14,.13,.15],st);cr(G,[q*.21,-.32,.175],.1,.06,.06);shard(G,v(q*.3,-.36,.02),v(q*.4,-.22,.02),.04,.04,BL,SK)});
+      K.part('foot'+n,[q*.21,-.42,.01],'leg'+n,(B,G)=>{rock(B,[q*.23,-.55,.03],[.165,.13,.19],st);rock(B,[q*.25,-.63,.09],[.17,.07,.18],st);shard(G,v(q*.33,-.56,.06),v(q*.44,-.42,.05),.04,.04,BL,SK)});
+      K.part('or'+n,[q*.52,.86,.02],'',(B,G)=>shard(G,v(q*.52,.77,.02),v(q*.52,.97,.02),.05,.05,BL,SK,null,.45));
+      K.part('ob'+n,[q*.8,.7,-.2],'',B=>shard(B,v(q*.8,.6,-.2),v(q*.8,.82,-.2),.06,.055,S1,S2,null,.5))}); // 떠다니는 수정과 돌
+    return K.L}};
+/* 움직임. g 걷거나 나는 정도(0~1) · w 공격(0→1→0) · k 공격이 진행된 정도(0~1) */
+const RIG={
+  dragon(r,a,g,w){const t=time+a.ph,b=Math.sin(t*(7+g*2.5)),b2=Math.cos(t*(7+g*2.5));
+    two((q,n)=>{r['w'+n].rotation.set(b2*.12,-q*b2*.2,q*(-.26+b*.42));const s=Math.sin(t*(3+g*5)+(q>0?0:Math.PI)),s2=Math.sin(t*(3+g*5)+(q>0?2.4:-.7));
+      r['fu'+n].rotation.set(.12+g*.5+s*(.16+g*.42)-w*.8,0,q*(.08+w*.2));r['fl'+n].rotation.x=.35+g*.35-s*(.16+g*.3)+w*.3; // 앞발로 허공을 젓고
+      r['hu'+n].rotation.set(.2+g*.65+s2*(.13+g*.36),0,q*.06);r['hl'+n].rotation.x=.18+g*.25-s2*(.18+g*.28)}); // 뒷발은 뒤로 뻗어 첨벙첨벙
+    r.body.position.y=-b*.045;r.body.rotation.x=g*.2+Math.sin(t*1.4)*.03-w*.22;r.body.rotation.z=Math.sin(t*1.1)*.05;
+    r.neck.rotation.x=-g*.12+Math.sin(t*1.7)*.06+w*.35;r.head.rotation.set(-g*.08+Math.sin(t*1.7+1)*.07+w*.12,Math.sin(t*.9)*.3*(1-g)*(1-w),Math.sin(t*.63)*.14*(1-g)); // 고개를 갸웃
+    for(let i=1;i<4;i++)r['t'+i].rotation.set(Math.sin(t*2.1-i*.7)*.12-g*.08,Math.sin(t*(2.4+g*2)-i*.8)*(.2+i*.05),0)},
+  scorpion(r,a,g,w){const t=time+a.ph;
+    two((q,n)=>{for(let i=0;i<4;i++){const f=t*15+i*1.7+(q>0?0:Math.PI),l=r['leg'+n+i];l.rotation.set(0,Math.sin(f)*.34*g+Math.sin(t*1.3+i)*.02,q*(Math.max(0,Math.cos(f))*.3*g))} // 여덟 다리가 엇갈려 걸음
+      r['arm'+n].rotation.set(-w*.15,q*(Math.sin(t*1.5+q)*.1-w*.35),q*(.05+Math.sin(t*2+q)*.05));r['claw'+n].rotation.y=-q*(.1+Math.sin(t*1.5+q)*.08);r['pin'+n].rotation.y=-q*(.12+Math.max(0,Math.sin(t*(2.2+g*3)+q*.6))**3*.42-w*.25)}); // 집게를 벌렸다 오므림
+    r.body.position.y=Math.abs(Math.sin(t*15))*.018*g+Math.sin(t*2)*.008;r.body.rotation.set(-w*.12,0,Math.sin(t*15)*.03*g);r.head.rotation.set(Math.sin(t*1.6)*.05+w*.1,Math.sin(t*.8)*.14*(1-g),0);
+    for(let i=0;i<5;i++)r['s'+i].rotation.set(Math.sin(t*2-i*.5)*.05-.03+w*[.2,.24,.24,.16,.08][i],Math.sin(t*1.3-i*.4)*.05,0);r.sting.rotation.x=Math.sin(t*2-2.6)*.08-w*.5}, // 꼬리를 앞으로 휘둘러 찌름
+  golem(r,a,g,w,k){const t=time+a.ph,f=Math.sin(t*7),br=Math.sin(t*1.8),up=k>0?(k<.6?Math.sin(k/.6*1.571):1-((k-.6)/.4)**2):0,hit=k>.8?(k-.8)*5:0;
+    r.hip.position.y=-.18+Math.abs(f)*.035*g+br*.006-hit*.05;r.hip.rotation.z=f*.05*g;r.chest.rotation.set(br*.025+g*.08-up*.3+hit*.35,f*.13*g,-f*.05*g);r.chest.scale.setScalar(1+br*.012); // 숨쉬기
+    r.head.rotation.set(-br*.04+up*.2,Math.sin(t*.7)*.28*(1-g),0);
+    two((q,n)=>{const s=f*q;r['arm'+n].rotation.set(s*.45*g-up*2.5+br*.03,0,q*(.04+br*.03-up*.12));r['fist'+n].rotation.x=-.12-Math.max(0,s)*.3*g-up*.35;r['leg'+n].rotation.x=-s*.5*g;r['foot'+n].rotation.x=Math.max(0,s)*.55*g; // 쿵쿵 걷고, 두 주먹을 들어 내리침
+      r['or'+n].position.y=.86+Math.sin(t*1.9+q)*.07;r['or'+n].rotation.y=t*1.2*q;r['ob'+n].position.y=.7+Math.sin(t*1.5+q*2)*.08;r['ob'+n].rotation.set(t*.5,t*.8*q,0)})}};
 function petModel(k){
   const g=new T.Group(),P=PET[k],c=P.col,tag=(o,n,v)=>{o.userData[n]=v;return o};
-  if(k==='dragon')dragonModel(g);
-  if(k==='scorpion'){body(g,BALL,c,0,0,0,[.4,.2,.36]);body(g,BALL,c,0,.03,.3,[.3,.19,.22]);for(let i=0;i<3;i++)body(g,BALL,c,0,.02+i*.03,-.32-i*.16,[.3-i*.06,.17-i*.02,.14]);
-    [-1,1].forEach(q=>{for(let i=0;i<3;i++){const l=tag(M(CYL,toon(0x9a5a1c),q*.46,-.1,.16-i*.2,[.03,.42,.03]),'leg',i+q);l.rotation.z=q*1.0;g.add(l)}
-      const a=body(g,BALL,c,q*.4,.02,.46,[.09,.08,.2]);a.rotation.y=q*.5;g.children[g.children.length-1].rotation.y=q*.5;body(g,BALL,0xe9a54a,q*.44,.05,.74,[.15,.1,.17]);[-1,1].forEach(z=>{const p=M(CONE,toon(0xe9a54a),q*.44+z*.08,.05,.94,[.055,.24,.055]);p.rotation.x=Math.PI/2;p.rotation.z=z*.25;g.add(p)})});
-    const t=tag(new T.Group(),'tail',1);t.position.set(0,.1,-.62);[[0,0,-.08],[0,.17,-.18],[0,.37,-.2],[0,.56,-.12],[0,.7,.03]].forEach((p,i)=>body(t,BALL,c,p[0],p[1],p[2],.125-i*.008));const st=body(t,CONE,0xd8453f,0,.72,.22,[.07,.26,.07]);st.rotation.x=2;t.children[t.children.length-1].rotation.x=2;g.add(t);eyes(g,.17,.46,.6)}
-  if(k==='golem'){body(g,ROCK,c,0,.02,0,[.46,.44,.36]);body(g,ROCK,0x93a5ae,0,.52,.06,[.24,.21,.22]);[-1,1].forEach(q=>{const a=tag(new T.Group(),'arm',q);a.position.set(q*.5,.25,0);body(a,ROCK,c,0,0,0,.17);body(a,ROCK,0x93a5ae,q*.06,-.3,.05,.15);body(a,ROCK,c,q*.07,-.58,.1,.21);g.add(a);body(g,ROCK,0x6d808a,q*.21,-.5,0,[.17,.2,.18]);g.add(M(BALL,flat(0xffd23f),q*.09,.55,.265,[.045,.055,.03]))});
-    g.add(M(new T.OctahedronGeometry(.11),flat(0x7de0c8),0,.1,.36,[1,1.3,.5]),M(BALL,toon(0x6fb35a),-.14,.42,-.05,[.26,.1,.22]),M(BALL,toon(0x6fb35a),.12,.71,0,[.15,.06,.14]));g.children[g.children.length-3].userData.own=1}
+  if(PARTS[k])rigged(g,k);
   if(k==='fairy'){body(g,CONE,c,0,-.12,0,[.27,.56,.27]);body(g,BALL,0xffd9b8,0,.33,0,[.25,.24,.23]);body(g,BALL,0xffd23f,0,.42,-.05,[.27,.22,.24]);[-1,1].forEach(q=>{g.add(M(BALL,toon(0xffd23f),q*.27,.42,-.03,.11));[[.62,-.45],[.42,-1.9]].forEach(([l,a])=>{const w=tag(new T.Group(),'flap',q);w.position.set(q*.06,.1,-.16);const f=M(LEAF,flat(0xd6f6ff,{side:T.DoubleSide,transparent:true,opacity:.8}),0,0,0,[.5,l,1]);f.rotation.z=q*a;w.add(f);g.add(w)})});
     g.add(M(CYL,toon(0x7a4a3a),.32,.02,.16,[.015,.4,.015]),M(STAR,flat(0xfff1a8),.32,.26,.14,.1));eyes(g,.32,.2,.6)}
   return g}
@@ -658,10 +719,9 @@ function petOff(a){puff(a.g.position,{n:24,c:[0xcdaaf5,0xffffff],sp:1.6,life:.7,
 function gone(a){if(!allies.includes(a))return;cds.spawn=SP.spawn.cd;allies=allies.filter(x=>x!==a);petOff(a)}
 function hurtPet(a,d,k){if(!allies.includes(a))return;a.hp-=d;a.hit=.25;if(k==='ice')a.stun=2;if(k==='light')a.stun=1;if(a.hp<=0){sfx('pop');mic(`${a.name} 쓰러졌어요`,1.8);gone(a)}}
 const allPets=()=>pvp?[...allies,...[...pvp.fs.values()].flatMap(f=>[...f.pets.values()])]:allies;
-function petPose(a,dt){a.born=Math.min(1,a.born+dt*2);a.hop=Math.max(0,a.hop-dt*2.6);a.hit-=dt;const P=PET[a.k],air=P.h>1,w=Math.sin(a.hop*3.14),q=a.s*a.born*(a.hit>0?1.12:1);
-  a.g.scale.setScalar(q);a.g.position.set(a.x,GY+a.h+(air?Math.sin(time*2.6+a.ph)*.1:Math.abs(Math.sin(time*10))*Math.min(1,a.mv)*.06)+(a.k==='golem'?w*.35:0),a.z);a.sh.position.set(a.x,GY+.03,a.z);
-  a.g.rotation.set(a.k==='dragon'?-w*.25:0,a.ry,a.hit>0||a.stun>0?Math.sin(time*30)*.08:0);
-  for(const o of a.g.children){const u=o.userData;if(u.flap)o.rotation.y=u.flap*(.25+Math.sin(time*(a.k==='fairy'?26:9)+a.ph)*.45);if(u.beat)o.rotation.z=u.beat*(-.3+Math.sin(time*8+a.ph)*.36);if(u.sway){o.rotation.y=Math.sin(time*2.6+a.ph)*.3;o.rotation.x=Math.sin(time*2+a.ph)*.08}if(u.leg!==undefined)o.rotation.x=Math.sin(time*16+u.leg*2)*.45*Math.min(1,a.mv);if(u.tail)o.rotation.x=w*1.15;if(u.arm)o.rotation.x=-w*2.4+Math.sin(time*5+u.arm)*.25*Math.min(1,a.mv)}
+function petPose(a,dt){a.born=Math.min(1,a.born+dt*2);a.hop=Math.max(0,a.hop-dt*(a.k==='fairy'?2.6:2.2));a.hit-=dt;a.go=(a.go||0)+(clamp(a.mv,0,1)-(a.go||0))*Math.min(1,dt*7);const P=PET[a.k],air=P.h>1,w=Math.sin(a.hop*3.14),q=a.s*a.born*(a.hit>0?1.12:1),rig=a.g.userData.rig;
+  a.g.scale.setScalar(q);a.g.position.set(a.x,GY+a.h+(air?Math.sin(time*2.6+a.ph)*.1:0),a.z);a.sh.position.set(a.x,GY+.03,a.z);a.g.rotation.set(0,a.ry,a.hit>0||a.stun>0?Math.sin(time*30)*.08:0);
+  if(rig){if(!(a.stun>0))RIG[a.k](rig,a,a.go,w,a.hop>0?1-a.hop:0)}else for(const o of a.g.children)if(o.userData.flap)o.rotation.y=o.userData.flap*(.25+Math.sin(time*26+a.ph)*.45);
   const l=Math.max(0,Math.ceil(a.t));if(l!==a.shown){a.shown=l;a.m.querySelector('b').textContent=l+'초'}a.m.querySelector('i').style.width=clamp(a.hp/P.hp*100,0,100)+'%'}
 /* 걷는 소환수가 돌담과 용암에 들어가지 않게 */
 function dry(x,z,air){for(let i=0;i<2;i++){[x,z]=air?[x,z]:pushOut(x,z,.5);if(!air)for(const l of arena.l){const g=gapTo(l,x,z);if(g<.55){const dx=x-l[0],dz=z-l[1],d=Math.hypot(dx,dz)||1;x=l[0]+dx/d*(l[2]+.55);z=l[1]+dz/d*(l[2]+.55)}}}return[x,z]}
@@ -682,7 +742,7 @@ function stepAllies(dt){for(const a of allies.slice()){const P=PET[a.k];a.t-=dt;
   if(a.cd<=0&&d<P.near&&see){a.cd=P.cd;a.hop=1;const line=[a.x,a.z,Math.atan2(-(b.x-a.x),-(b.z-a.z)),b.x,b.z].map(cm);if(pvp){fling(null,a.k,line);log('@','',a.k,line)}else petHit(a,b.f)}}}
 /* 혼자 할 때의 소환수 공격 */
 function petHit(a,f){
-  if(a.k==='dragon'){const o=a.g.localToWorld(V(0,.52,.86)),e=f.g.position.clone(),g=new T.Group();sfx('wind');g.add(M(BALL,flat(0xffffff),0,0,0,.09),M(BALL,flat(0xf2803a,{transparent:true,opacity:.6}),0,0,0,.18));
+  if(a.k==='dragon'){const o=a.g.localToWorld(V(0,.5,.9)),e=f.g.position.clone(),g=new T.Group();sfx('wind');g.add(M(BALL,flat(0xffffff),0,0,0,.09),M(BALL,flat(0xf2803a,{transparent:true,opacity:.6}),0,0,0,.18));
     addFx(g,.5,k=>{if(foes.includes(f))e.copy(f.g.position);g.position.lerpVectors(o,e,k);puff(g.position,{n:3,c:[0xff7a2e,0xffc14d],sp:.4,life:.35,s:.28})},()=>{puff(e,{n:24,c:[0xff7a2e,0xffc14d],sp:2.4,life:.45,s:.32});hurt(f,'fire',.5)})}
   if(a.k==='scorpion')later(.18,()=>{puff(f.g.position,{n:16,c:[0x8fdc4a,0x7a4aa0],sp:2,life:.4,s:.22});hurt(f,'poison',.7)});
   if(a.k==='golem')later(.35,()=>{slam(a.x,a.z);foes.filter(q=>Math.hypot(q.g.position.x-a.x,q.g.position.z-a.z)<2.6).forEach(q=>{push(q,.8);hurt(q,'stone',.45)})})}
@@ -1399,15 +1459,15 @@ function tick(now){
   if(state==='wiz'&&doll)stepDoll(dt);
   if(state==='play')marks();
   gl.render(scene,cam)}
-function marks(){const W=innerWidth,H=innerHeight;for(const a of allPets()){const p=scr(a.g.position.clone().add(V(0,(a.k==='golem'&&!a.foe?.3:a.k==='dragon'?1.4:a.k==='golem'?1.02:.85)*a.s,0)));a.m.style.display=p.front&&!(a.foe&&!pvp.out&&arena.o.length&&!clearWay(at.x,at.z,a.x,a.z))?'':'none';a.m.style.transform=`translate(${p.x}px,${p.y}px)`}for(const f of foes){const p=scr(tmp.copy(f.g.position).add(V(0,(f.pvp?1.1:.85)*f.s,0)).clone()),inside=p.front&&p.x>10&&p.x<W-10&&p.y>0&&p.y<H;
+function marks(){const W=innerWidth,H=innerHeight;for(const a of allPets()){const p=scr(a.g.position.clone().add(V(0,(a.k==='golem'&&!a.foe?.3:a.k==='dragon'?1.32:a.k==='fairy'?.85:1.12)*a.s,0)));a.m.style.display=p.front&&!(a.foe&&!pvp.out&&arena.o.length&&!clearWay(at.x,at.z,a.x,a.z))?'':'none';a.m.style.transform=`translate(${p.x}px,${p.y}px)`}for(const f of foes){const p=scr(tmp.copy(f.g.position).add(V(0,(f.pvp?1.1:.85)*f.s,0)).clone()),inside=p.front&&p.x>10&&p.x<W-10&&p.y>0&&p.y<H;
   if(f.pvp&&!pvp?.out&&arena.o.length&&!clearWay(at.x,at.z,f.x,f.z)){f.box.style.display=f.edge.style.display='none';continue} // 장애물 뒤에 숨은 사람은 이름표도 안 보임
   f.box.style.display=inside?'':'none';f.edge.style.display=inside||f.pvp&&foes.length>3&&foes.filter(o=>o.r<f.r).length>2?'none':'';f.barI.style.width=clamp(f.hp/f.max*100,0,100)+'%';
   if(inside)f.m.style.transform=`translate(${clamp(p.x,62,W-62)}px,${Math.max(p.y,!phone.matches?150:W>H?100:200)}px)`,f.m.style.zIndex=100-f.r*8|0;
   else{const l=tmp.copy(f.g.position).applyQuaternion(cam.quaternion.clone().invert()),a=Math.abs(l.x)<Math.abs(l.y)&&l.z<0?Math.atan2(-l.y,l.x):l.x<0?Math.PI:0;
     const x=clamp(W/2+Math.cos(a)*W,28,W-28),y=clamp(H/2+Math.sin(a)*H,phone.matches?W>H?80:200:170,H-(phone.matches?W>H?170:230:230));f.m.style.transform=`translate(${x}px,${y}px)`;f.edge.style.transform=`rotate(${a}rad)`}}}
-window.__g={bgm,get ctx(){return ac},petOf,get VER(){return VER},MAPS,wallGap,lavaGap,spotOf,HOMING,ball(){return fx.length},get soar(){return +soar.toFixed(2)},get fly2(){return Math.hypot(vel.x,vel.z)},refresh,get ears(){return rec},cast,get v(){const e=new T.Euler().setFromQuaternion(cam.quaternion,'YXZ');return{yaw:+(e.y/rad).toFixed(1),pitch:+(e.x/rad).toFixed(1),roll:+(e.z/rad).toFixed(1),fov:+cam.fov.toFixed(1)}},get s(){return{state,ar,gyro,hp,score,wave,foes:foes.map(f=>[f.k,+f.r.toFixed(1),+f.a.toFixed(2),f.hp|0]),fx:fx.length,want}},skip(w){clear();wave=w-1;left=0;ready=0;nextWave()},heal(){hp=100},look(a){yaw=-a},face(i){const f=[...pvp.fs.values()].find(f=>f.name===i);yaw=Math.atan2(-(f.x-at.x),-(f.z-at.z));pitch=0},put(x,z){at.x=x;at.z=z},turnTo(x,z){yaw=Math.atan2(-(x-at.x),-(z-at.z));pitch=0},hurt(n){hp-=n},get al(){return allies.map(a=>[a.k,a.m.textContent,Math.round(a.hp),+a.x.toFixed(1),+a.z.toFixed(1),+a.t.toFixed(1)])},get foePets(){return pvp?[...pvp.fs.values()].flatMap(f=>[...f.pets.values()].map(a=>[a.k,a.m.textContent,a.hp,+a.x.toFixed(1),+a.z.toFixed(1)])):[]},cd0(){cds={};castAt=-1e3},tilt(p){pitch=p},look2(y){yaw=y;pitch=0},age(t){allies.forEach(a=>a.t=t)},hurtPet(i,d){hurtPet(allies[i],d)},pose(x,z,ry){const a=allies.at(-1);Object.assign(a,{x,z,ry,t:15,stun:1e-9,cd:99,frozen:1})},get fly(){return fly},get pv(){if(!pvp)return pvp;const a=[...pvp.fs.values()];return{name:a[0].name,ohp:a[0].hp,end:pvp.end,froz:pvp.froz>0,rd:my.rd,out:pvp.out,fs:a.map(f=>[f.name,f.hp,f.out?1:0,+f.x.toFixed(1),+f.z.toFixed(1),+f.yaw.toFixed(2)])}},rush(){ready=.01},get at(){return[+at.x.toFixed(2),+at.z.toFixed(2)]},get fp(){return foes.map(f=>[+f.g.position.x.toFixed(2),+f.g.position.z.toFixed(2)])},got,setLook,get look(){return look},vox,pack,unpack,funny,stretch,VOICE,babble,LIVE,get clips(){return Object.keys(clips)}};
+window.__g={bgm,get ctx(){return ac},petOf,get VER(){return VER},MAPS,wallGap,lavaGap,spotOf,HOMING,ball(){return fx.length},get soar(){return +soar.toFixed(2)},get fly2(){return Math.hypot(vel.x,vel.z)},refresh,get ears(){return rec},cast,get v(){const e=new T.Euler().setFromQuaternion(cam.quaternion,'YXZ');return{yaw:+(e.y/rad).toFixed(1),pitch:+(e.x/rad).toFixed(1),roll:+(e.z/rad).toFixed(1),fov:+cam.fov.toFixed(1)}},get s(){return{state,ar,gyro,hp,score,wave,foes:foes.map(f=>[f.k,+f.r.toFixed(1),+f.a.toFixed(2),f.hp|0]),fx:fx.length,want}},skip(w){clear();wave=w-1;left=0;ready=0;nextWave()},heal(){hp=100},look(a){yaw=-a},face(i){const f=[...pvp.fs.values()].find(f=>f.name===i);yaw=Math.atan2(-(f.x-at.x),-(f.z-at.z));pitch=0},put(x,z){at.x=x;at.z=z},turnTo(x,z){yaw=Math.atan2(-(x-at.x),-(z-at.z));pitch=0},hurt(n){hp-=n},get al(){return allies.map(a=>[a.k,a.m.textContent,Math.round(a.hp),+a.x.toFixed(1),+a.z.toFixed(1),+a.t.toFixed(1)])},get foePets(){return pvp?[...pvp.fs.values()].flatMap(f=>[...f.pets.values()].map(a=>[a.k,a.m.textContent,a.hp,+a.x.toFixed(1),+a.z.toFixed(1)])):[]},cd0(){cds={};castAt=-1e3},tilt(p){pitch=p},look2(y){yaw=y;pitch=0},age(t){allies.forEach(a=>a.t=t)},hurtPet(i,d){hurtPet(allies[i],d)},pose(x,z,ry,go=0,hop){const a=allies.at(-1);Object.assign(a,{x,z,t:15,cd:99});for(const[k,v]of Object.entries({ry,mv:go,...(hop===undefined?{}:{hop})}))Object.defineProperty(a,k,{get:()=>v,set(){},configurable:true})},get fly(){return fly},get pv(){if(!pvp)return pvp;const a=[...pvp.fs.values()];return{name:a[0].name,ohp:a[0].hp,end:pvp.end,froz:pvp.froz>0,rd:my.rd,out:pvp.out,fs:a.map(f=>[f.name,f.hp,f.out?1:0,+f.x.toFixed(1),+f.z.toFixed(1),+f.yaw.toFixed(2)])}},rush(){ready=.01},get at(){return[+at.x.toFixed(2),+at.z.toFixed(2)]},get fp(){return foes.map(f=>[+f.g.position.x.toFixed(2),+f.g.position.z.toFixed(2)])},got,setLook,get look(){return look},vox,pack,unpack,funny,stretch,VOICE,babble,LIVE,get clips(){return Object.keys(clips)}};
 /* 어떤 버전인지 보여 주고, 공개 웹페이지에서는 기기에 남은 예전 화면이면 새로 받게 한다 */
-const VER='12월 26일-2',PUB='wolfmaster957.github.io/ar';
+const VER='12월 26일-3',PUB='wolfmaster957.github.io/ar';
 $('ver').textContent=`버전 ${VER} · `+(onClaude()?'Claude에서 연 화면':'로그인 없이 친구들과 PvP를 할 수 있어요');
 if(onClaude()){$('pubN').hidden=false;$('pubN').textContent=`로그인 없이 친구와 하려면 두 사람 모두 이 주소로 들어가세요: ${PUB}`}
 else if(location.protocol==='https:'){const check=()=>fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(q=>q.ok?q.text():'').then(t=>{const v=t.match(/const VER='([^']+)'/)?.[1];if(!v||v===VER)return;
