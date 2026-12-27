@@ -84,8 +84,6 @@ em{font-family:Dokdo,Jua,"IBM Plex Sans KR",sans-serif;font-style:normal;font-we
 #wzP .op .sw{width:46px;padding:0;border-radius:50%;background:var(--c)!important;box-shadow:inset 0 0 0 2px #ffffff40}#wzP .op .sw[aria-pressed=true]{box-shadow:0 0 0 3px #0d3340,0 0 0 7px var(--cream)}#vxR{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px}#vxR p{margin:0;flex:1 1 240px;font-size:15px}#vxR .btn{font-size:18px;min-height:46px;padding:8px 16px}#wzR{font-size:19px;min-height:46px;padding:6px 16px}#lbW{margin-top:14px;font-size:19px;min-height:46px;padding:8px 18px}
 @media(orientation:landscape){#wzP{position:absolute;right:0;top:0;bottom:0;height:auto;width:min(54%,560px);border-radius:26px 0 0 26px;padding-top:0;border-top:calc(84px + var(--st)) solid transparent}#wiz .hd{position:relative;z-index:1}}
 .modes .vs{background:#8a63b8;color:#fff}
-#vr{position:fixed;inset:0;z-index:60;display:grid;place-items:center;overflow:auto;padding:calc(12px + var(--st)) 16px calc(12px + var(--sb));background:#071c24e6}#vr[hidden]{display:none}#vr>div{width:min(100%,500px);background:#0d3340;border-radius:26px;padding:20px 22px;text-align:center;box-shadow:inset 0 0 0 4px #ffffff1a;transition:box-shadow .15s}#vr.go>div{box-shadow:inset 0 0 0 4px var(--coral)}#vr.ok>div{box-shadow:inset 0 0 0 4px #7fd66b}
-#vr p{margin:6px 0;line-height:1.5;word-break:keep-all}#vrC{opacity:.75}#vrC:empty,#vrS:empty{display:none}#vrN{display:block;font:22px/1.25 Jua,"IBM Plex Sans KR",sans-serif}#vrS{display:block;margin:8px 0;font:32px/1.3 Jua,"IBM Plex Sans KR",sans-serif;color:var(--cream);word-break:keep-all}#vr .lv{height:10px;border-radius:9px;margin:12px 0;overflow:hidden;background:#ffffff1f}#vrL{display:block;height:100%;transform:scaleX(0);transform-origin:left;background:var(--coral)}#vr .bt{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}#vr .btn{font-size:20px;min-height:48px;padding:8px 20px}#vrB{margin-top:12px;font-size:19px;min-height:48px;padding:8px 18px}
 #frost,#blind,#venom{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .35s}#frost{box-shadow:inset 0 0 90px 40px #c4ecfb}#ice{position:fixed;inset:0;pointer-events:none;opacity:0;background-size:100% 100%;transition:opacity .18s,transform .3s ease-out}#ice.out{transform:scale(1.5)}#blind{background:#fff6c9}#venom{box-shadow:inset 0 0 80px 26px #6fd03f}
 #lobby{background:var(--deep)}#lobby>*{width:min(100%,760px);margin-inline:auto;flex:none}
 .fld{display:grid;gap:4px;margin-top:16px;font:18px Jua,sans-serif}.fld input{font:22px Jua,"IBM Plex Sans KR",sans-serif;height:52px;border:0;border-radius:14px;padding:0 16px;background:var(--cream);color:#0d3340;width:min(100%,320px);-webkit-user-select:text;user-select:text}
@@ -221,9 +219,8 @@ body.cine{background:#0a0104}body.cine.ice{background:#01060f}.ice #cineT{color:
 <label class="tog"><input type="checkbox" id="vxT"><i></i><span>내 주문 목소리 들려주기<small>주문에 성공했을 때 외친 목소리만, 높고 울리는 소리로 바뀌어 상대에게 들려요. 아크 마법은 어둡고 거친 소리가 돼요.</small></span></label>
 <div id="vxR"><p id="vxN"></p><button class="btn sub" id="vxB" type="button">내 목소리 녹음하기</button></div>
 <div class="duo"><button class="btn mk1" id="lbNew">방 만들기</button><form id="lbF"><input id="code" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="방 번호 6자리" aria-label="방 번호"><button class="btn">들어가기</button></form></div></div>
-<div id="lbOn" hidden><p id="lbS"></p><div id="rm" hidden><span>방 번호</span><strong id="rmC"></strong><button class="btn" id="rmL">초대하기</button></div><ul id="ppl"></ul><div id="jobB" hidden><h3>내 캐릭터</h3><div id="jobS" class="jobs"></div><button class="btn sub" id="vrB" type="button" hidden></button></div><div id="mapB"><h3 id="mapH"></h3><div id="mapS" role="group" aria-labelledby="mapH"></div></div><button class="btn mk1" id="rdB" hidden>준비 완료</button><p id="lbH"></p></div>
+<div id="lbOn" hidden><p id="lbS"></p><div id="rm" hidden><span>방 번호</span><strong id="rmC"></strong><button class="btn" id="rmL">초대하기</button></div><ul id="ppl"></ul><div id="jobB" hidden><h3>내 캐릭터</h3><div id="jobS" class="jobs"></div></div><div id="mapB"><h3 id="mapH"></h3><div id="mapS" role="group" aria-labelledby="mapH"></div></div><button class="btn mk1" id="rdB" hidden>준비 완료</button><p id="lbH"></p></div>
 <p id="lbE"></p></div>
-<div id="vr" role="dialog" aria-modal="true" aria-labelledby="vrH" hidden><div><h2 id="vrH">내 목소리 녹음</h2><p id="vrC"></p><b id="vrN"></b><strong id="vrS"></strong><div class="lv"><i id="vrL"></i></div><p id="vrT" role="status"></p><div class="bt"><button class="btn" id="vrG" type="button">녹음 시작</button><button class="btn sub" id="vrK" type="button" hidden>건너뛰기</button><button class="btn sub" id="vrX" type="button">닫기</button></div></div></div>
 <div id="pause" class="scr" hidden><h2>잠시 멈춤</h2>
   <label class="set" id="setL">화면 돌리는 속도<input type="range" id="look" min="20" max="140" step="5"></label>
   <label class="set" id="setF">카메라 맞추기<input type="range" id="fov" min="45" max="85" step="1"><span>패드를 돌릴 때 몬스터가 미끄러지면 조금씩 바꿔 보세요.</span></label>
@@ -1587,7 +1584,7 @@ $('mic').onclick=()=>want?unlisten():listen();
 /* ───────── 주문 목소리 보내기 (대전) ─────────
    휴대폰과 패드는 음성인식과 녹음이 마이크를 동시에 쓰지 못한다. 그래서 보낼 소리를 이 순서로 고른다.
    1) 컴퓨터(LIVE): 마이크 소리를 최근 5초만 기억해 두었다가, 말로 외친 주문이 성공하면 그 말 부분만 잘라 보낸다.
-   2) 미리 녹음해 둔 내 목소리(clips). 둘 다 없으면 아무 목소리도 보내지 않는다. 기계 목소리가 대신 외치는 일은 없다
+   2) 주문책에서 미리 녹음해 둔 내 목소리(clips)  3) 녹음이 없으면 받는 쪽 기기의 읽어 주기 목소리가 주문을 외침(speak), 그것도 안 되면 옹알이(babble)
    그 밖의 소리는 보내지도 저장하지도 않는다. 받는 쪽은 음을 높이고 에코를 넣어 들려준다 */
 const VOICE={pitch:1.4,echo:.2,again:.3,wet:.3,vol:1};   // 음 높이, 에코 간격(초), 에코가 되풀이되는 정도, 에코 크기, 소리 크기
 const vox={on:false,ok:false,loud:0,echo:'',until:0,sent:0,got:0,miss:0};
@@ -1595,68 +1592,40 @@ let vs=null,taping=false;
 // 자신을 컴퓨터라고 알리는 패드가 많아서, 윈도우가 아닌데 터치가 되면 패드로 본다
 const LIVE=!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)&&(!navigator.maxTouchPoints||/Windows/.test(navigator.userAgent));
 let clips={};try{const c=JSON.parse(localStorage.getItem('vm-clips'))||{};for(const k of KEYS)if(typeof c[k]==='string')clips[k]=c[k]}catch{}
-function vxNote(){const n=mySpells().length-noClip().length;$('vxR').hidden=!$('vxT').checked;$('vxN').textContent=(LIVE?'이 기기에서는 외치는 순간의 목소리가 그대로 가요. 안 될 때는 녹음한 목소리가 가요.':'이 기기에서는 미리 녹음한 목소리가 가요. 녹음하지 않은 주문은 목소리가 안 들려요.')+` ${JOB[job].n} 주문 녹음 ${n}/${mySpells().length}`;$('vxB').textContent=n<mySpells().length?'내 목소리 녹음하기':'다시 녹음하기';$('vrB').hidden=LIVE||!$('vxT').checked||!noClip().length;$('vrB').textContent=`내 목소리 녹음하기 (${noClip().length}개 남음)`}
-/* 한 번 외친 말을 담음. 마이크(voiceOn)가 켜져 있어야 한다. 돌려주는 값: 소리 / null 아무 말도 안 들림 / false 그만둠 */
-async function capture(k,stop=()=>false,tick){
-  const v=vs,arc=SP[k].arc,sr=ac.sampleRate,parts=[];if(!v)return null;await awake();let mr=null,end=null; // 화면을 그리느라 소리가 끊기지 않도록 브라우저의 녹음기를 쓰고, 안 되면 기억해 둔 소리를 씀
-  try{mr=new MediaRecorder(v.st);mr.ondataavailable=e=>parts.push(e.data);end=new Promise(k=>mr.onstop=mr.onerror=k);mr.start()}catch{mr=null}
-  v.cut=v.at;const t0=Date.now(),most=arc?13000:6000;let spoke=0;tick?.(0,true);
-  while(vs===v&&!stop()&&Date.now()-t0<most){await new Promise(k=>setTimeout(k,50));if(!v.at&&Date.now()-t0>1200)await awake();const l=v.lv||0;v.low=Math.min((v.low??.01)*1.01+1e-5,Math.max(l,.001));tick?.(l);
-    if(l>clamp(v.low*3,.012,.02))spoke=Date.now();if(spoke&&Date.now()-spoke>(arc?1800:1000))break}
-  if(mr)try{mr.stop()}catch{}
-  if(stop())return false;let x=null;const cut=arc?[90,450]:[75];
-  if(mr)try{await Promise.race([end,new Promise(k=>setTimeout(k,1500))]);const buf=await new Blob(parts,{type:mr.mimeType}).arrayBuffer(),a=await new Promise((k,no)=>{const p=ac.decodeAudioData(buf,k,no);p?.catch?.(no);setTimeout(no,2500)}),y=a.getChannelData(0);x=lastWords({ring:y,at:y.length,cut:0},a.sampleRate,...cut);if(x&&a.sampleRate!==sr)x=unpackRate(x,a.sampleRate,sr)}catch{x=null}
-  vox.rec=x?'recorder':'ring';if(!x&&vs===v)x=lastWords(v,sr,...cut);return x}
-function keep(k,x){clips[k]=pack(x,ac.sampleRate,16000);const j=JSON.stringify(clips);store.set('vm-clips',j);return store.get('vm-clips')===j}
-const hearClip=async k=>{if(await awake())await new Promise(z=>setTimeout(z,(SP[k].arc?dark:funny)(ac,unpack(clips[k]),16000)*1000+700))};
+function vxNote(){const n=Object.keys(clips).length;$('vxR').hidden=!$('vxT').checked;$('vxN').textContent=(LIVE?'이 기기에서는 외치는 순간의 목소리가 그대로 가요. 안 될 때는 녹음한 목소리가 가요.':'이 기기에서는 미리 녹음한 목소리가 가요. 녹음하지 않은 주문은 기계 목소리가 대신 외쳐요.')+` 녹음한 주문 ${n}/${KEYS.length}`}
+$('vxB').onclick=()=>openBook('lobby');
 /* 주문책의 녹음 버튼: 음성인식을 끄고 마이크를 혼자 써서 한 번 외친 말을 저장하고, 상대에게 들릴 소리로 바로 들려준다 */
 async function record(k){
   if(taping)return;taping=true;stopTrain();unlisten();syn?.cancel();const st=$('st-'+k),b=$('rc-'+k),say=t=>st.textContent=t;b.textContent='…';b.classList.add('on');
   try{
     say('마이크를 켜는 중…');await awake();if(perms?.request)await allow(['microphone'],'주문책 보기');await new Promise(k=>setTimeout(k,300));
     if(!await voiceOn()){say('마이크를 쓸 수 없어요. 권한을 확인해 주세요');return}
-    const v=vs,x=await capture(k,undefined,(l,go)=>{if(go)say(k==='spawn'?'지금 “마트리그”라고 외치세요!':`지금 “${SP[k].say}” 외치세요!`)});voiceOff();
+    await awake();const v=vs,parts=[];let mr=null,end=null; // 화면을 그리느라 소리가 끊기지 않도록 브라우저의 녹음기를 쓰고, 안 되면 기억해 둔 소리를 씀
+    try{mr=new MediaRecorder(v.st);mr.ondataavailable=e=>parts.push(e.data);end=new Promise(k=>mr.onstop=mr.onerror=k);mr.start()}catch{mr=null}
+    v.cut=v.at;const t0=Date.now();let spoke=0;say(k==='spawn'?'지금 “마트리그”라고 외치세요!':`지금 “${SP[k].say}” 외치세요!`);
+    while(vs===v&&Date.now()-t0<(SP[k].arc?13000:6000)){await new Promise(k=>setTimeout(k,80));if(!v.at&&Date.now()-t0>1200)await awake();if(v.lv>.02)spoke=Date.now();if(spoke&&Date.now()-spoke>(SP[k].arc?1800:1100))break}
+    const sr=ac.sampleRate;let x=null;
+    if(mr)try{mr.stop();await Promise.race([end,new Promise(k=>setTimeout(k,1500))]);const buf=await new Blob(parts,{type:mr.mimeType}).arrayBuffer(),a=await new Promise((k,no)=>{const p=ac.decodeAudioData(buf,k,no);p?.catch?.(no);setTimeout(no,2500)}),y=a.getChannelData(0);x=lastWords({ring:y,at:y.length,cut:0},a.sampleRate,...(SP[k].arc?[90,450]:[75]));if(x&&a.sampleRate!==sr)x=unpackRate(x,a.sampleRate,sr)}catch{x=null}
+    vox.rec=x?'recorder':'ring';if(!x&&vs===v)x=lastWords(v,sr,...(SP[k].arc?[90,450]:[75]));voiceOff();
     if(!x){say(v.at?'목소리가 너무 작아요. 더 크게 다시 해 보세요':'소리가 들어오지 않았어요. 화면을 새로고침하고 다시 해 보세요');return}
-    say(keep(k,x)?'녹음했어요! 상대에게는 이렇게 들려요':'녹음했지만 저장 공간이 없어서 화면을 닫으면 지워져요');await hearClip(k);stIdle(k)
+    clips[k]=pack(x,sr,16000);{const j=JSON.stringify(clips);store.set('vm-clips',j);say(store.get('vm-clips')===j?'녹음했어요! 상대에게는 이렇게 들려요':'녹음했지만 저장 공간이 없어서 화면을 닫으면 지워져요')}
+    if(await awake())await new Promise(z=>setTimeout(z,(SP[k].arc?dark:funny)(ac,unpack(clips[k]),16000)*1000+700));stIdle(k)
   }catch{say('녹음하지 못했어요. 다시 해 보세요')}
   finally{voiceOff();taping=false;b.textContent='녹음';b.classList.remove('on')}}
-/* 이어서 녹음하기(#vr): 지금 캐릭터의 주문을 하나씩 보여 주고, 외치면 저장하고 저절로 다음으로 넘어간다.
-   패드와 휴대폰은 PvP에 들어갈 때 녹음이 빠져 있으면 먼저 이 창이 나온다. then: 창을 닫은 뒤 이어서 할 일 */
-const mySpells=()=>KEYS.filter(canUse),noClip=()=>mySpells().filter(k=>!clips[k]);
-let vr=null,vrSkip=false;
-function vrOpen(then){
-  if(vr||taping)return;const left=noClip(),L=left.length?left:mySpells();vr={L,then,was:want,go:0,id:{}};syn?.cancel();
-  $('vr').hidden=false;$('vr').className='';$('vrC').textContent='';$('vrN').textContent=left.length?`주문 ${L.length}개를 차례로 외쳐요`:'처음부터 다시 녹음해요';$('vrS').textContent='';
-  $('vrT').textContent=(LIVE?'외치는 순간의 목소리를 담지 못했을 때 이 녹음이 대신 나가요.':'패드와 휴대폰은 게임 중에 목소리를 담을 수 없어요. 그래서 미리 녹음해 두면, 마법이 성공할 때 내 목소리가 상대에게 들려요.')+(job===2?' 어둡고 거친 목소리로 바뀌어요.':' 높은 목소리로 바뀌어요.');
-  $('vrG').hidden=false;$('vrG').textContent='녹음 시작';$('vrK').hidden=true;$('vrX').textContent=then?'나중에 하기':'닫기';$('vrX').classList.add('sub');$('vrG').focus()}
-async function vrRun(){
-  const me=vr;if(!me||me.go)return;me.go=1;taping=true;audio();unlisten();const off=()=>vr!==me,nap=t=>new Promise(k=>setTimeout(k,t)),T=t=>{if(!off())$('vrT').textContent=t};
-  $('vrG').hidden=true;$('vrK').hidden=false;$('vrX').textContent='그만하기';T('마이크를 켜는 중…');let done=[],bad=0,safe=true;
-  try{
-    if(perms?.request)await allow(['microphone'],'PvP');await nap(300);if(off())return;
-    if(vs)voiceOff();const on=await voiceOn();if(off()){if(on&&!(room&&LIVE)&&!vr)voiceOff();return}if(!on){T('마이크를 쓸 수 없어요. 설정에서 마이크를 허용해 주세요.');$('vrK').hidden=true;$('vrG').hidden=false;$('vrG').textContent='다시 시도';me.go=0;return}
-    for(let i=0;i<me.L.length&&!off();){const k=me.L[i];me.skip=false;$('vr').style.setProperty('--c',SP[k].c);$('vrC').textContent=`${i+1} / ${me.L.length}`;$('vrN').textContent=SP[k].n+(SP[k].arc?'':' Spell');$('vrS').textContent={spawn:'마트리그',end:'디다 알트프카 라이더 스카우스 메셔로도 엔카쿠',age:'스카이 카악뭅 스즈 다이쿠 엔화이얼 카엔르'}[k]||SP[k].say;$('vrS').style.fontSize=SP[k].arc?'26px':'';
-      const x=await capture(k,()=>off()||me.skip,(l,go)=>{if(off())return;$('vrL').style.transform=`scaleX(${clamp(Math.sqrt(l)*2.4,0,1)})`;if(go){$('vr').className='go';T(bad?'잘 안 들렸어요. 조금 더 크게 외쳐 주세요!':'지금 외치세요!')}});
-      if(off())return;$('vr').className='';$('vrL').style.transform='scaleX(0)';
-      if(me.skip){i++;bad=0;continue}
-      if(!x||loudness(x)<.004){if(++bad>2){T('소리가 들어오지 않아요. 마이크가 막혀 있지 않은지 확인해 주세요.');$('vrK').hidden=true;$('vrG').hidden=false;$('vrG').textContent='다시 시도';me.L=me.L.slice(i);me.go=0;return}continue}
-      safe=keep(k,x)&&safe;stIdle(k);done.push(k);bad=0;i++;$('vr').className='ok';T('좋아요!');await nap(450)}
-    if(off())return;voiceOff();$('vr').className='';$('vrK').hidden=true;$('vrC').textContent=$('vrS').textContent='';$('vrX').textContent=me.then?'계속하기':'완료';$('vrX').classList.remove('sub');
-    if(done.length){$('vrN').textContent='다 됐어요!';T(safe?'상대에게는 이렇게 들려요.':'저장 공간이 없어서 화면을 닫으면 녹음이 지워져요.');await hearClip(done[0])}else{$('vrN').textContent='녹음한 주문이 없어요';T('녹음하지 않은 주문은 상대에게 목소리가 안 들려요.')}
-  }catch{T('녹음하지 못했어요. 다시 해 보세요.');$('vrK').hidden=true;$('vrG').hidden=false;$('vrG').textContent='다시 시도';me.go=0}
-  finally{if(!off()){voiceOff();taping=false}}}
-function vrClose(next=true){const me=vr;if(!me)return;vr=null;voiceOff();taping=false;$('vr').hidden=true;vxNote();if(me.was)listen();if(room&&LIVE&&$('vxT').checked)voiceOn();if(next)me.then?.()}
-$('vrG').onclick=vrRun;$('vrK').onclick=()=>{if(vr)vr.skip=true};$('vrX').onclick=()=>{if(vr?.then)vrSkip=true;vrClose()};
-$('vxB').onclick=()=>vrOpen();$('vrB').onclick=()=>vrOpen();
 const unpackRate=(x,a,b)=>{const o=new Float32Array(Math.floor(x.length*b/a));for(let i=0;i<o.length;i++){const p=i*a/b,j=p|0;o[i]=x[j]+((x[j+1]??x[j])-x[j])*(p-j)}return o};
-/* 음성인식 때문에 Web Audio가 멈춰 있을 때(아이폰, 패드): 목소리를 소리 파일로 바꿔 <audio>로 튼다. 화면을 한 번 누른 뒤에만 틀 수 있어서 첫 누름 때 빈 소리로 미리 깨워 둔다 */
-const vEl=new Audio();
-function wav(b){const c=b.numberOfChannels,n=b.length,v=new DataView(new ArrayBuffer(44+n*c*2)),s=(o,t)=>[...t].forEach((q,i)=>v.setUint8(o+i,q.charCodeAt(0))),D=[...Array(c).keys()].map(i=>b.getChannelData(i));
-  s(0,'RIFF');v.setUint32(4,36+n*c*2,true);s(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,c,true);v.setUint32(24,b.sampleRate,true);v.setUint32(28,b.sampleRate*c*2,true);v.setUint16(32,c*2,true);v.setUint16(34,16,true);s(36,'data');v.setUint32(40,n*c*2,true);
-  for(let i=0;i<n;i++)for(let j=0;j<c;j++)v.setInt16(44+(i*c+j)*2,clamp(D[j][i],-1,1)*32767,true);return URL.createObjectURL(new Blob([v.buffer],{type:'audio/wav'}))}
-addEventListener('click',()=>{try{vEl.src=wav({numberOfChannels:1,length:800,sampleRate:16000,getChannelData:()=>new Float32Array(800)});vEl.play()?.catch?.(()=>{})}catch{}},{once:true,capture:true});
-async function playFile(x,rate,deep){
-  try{const sr=44100,O=window.OfflineAudioContext||webkitOfflineAudioContext,c=new O(deep?2:1,Math.ceil((x.length/rate+(deep?2.6:1.2))*sr),sr),t=(deep?dark:funny)(c,x,rate),b=await c.startRendering();URL.revokeObjectURL(vEl.src);vEl.src=wav(b);await vEl.play();return t}catch{return 0}}
+/* 기기의 읽어 주기 목소리로 주문을 높은 음으로 외침. 아이폰과 패드는 화면을 한 번 누른 뒤에만 말할 수 있어서 첫 누름 때 미리 깨워 둔다 */
+const SAY={elec:'즈으으크',light:'아아닥크',heal:'노어무즈푸트르',spawn:'마트리그',fly:'스즈드에져어어',land:'스트베뻬츠',stone:'부 박크로튀',end:'디다 알트프카, 라이더 스카우스, 메셔로도. 엔카쿠!',age:'스카이 카악뭅, 스즈 다이쿠, 엔화이얼. 카엔르!'};
+addEventListener('click',()=>{try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch{}},{once:true,capture:true});
+function speak(k,done){
+  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return false;
+  const all=speechSynthesis.getVoices(),ko=all.find(v=>/^ko/i.test(v.lang));if(all.length&&!ko)return false;
+  const u=vo=new SpeechSynthesisUtterance(SAY[k]||SP[k].say);u.lang='ko-KR';if(ko)u.voice=ko;u.pitch=SP[k].arc?.1:1.8;u.rate=SP[k].arc?.72:.95;u.volume=1;u.onend=u.onerror=done;speechSynthesis.cancel();speechSynthesis.speak(u);return true}
+/* 읽어 주기도 안 될 때 쓰는 옹알이: 발음의 모음을 따라 입 모양 소리를 합성 */
+function babble(k){
+  const F={a:[850,1500],e:[600,1200],o:[480,900],u:[360,850],_:[380,1450],i:[320,2500],E:[600,2000]},w=[...strip(SP[k].alt[0])].filter(c=>c>='가'),rate=16000,N=Math.round(rate*.15),x=new Float32Array(N*w.length);let ph=0;
+  w.forEach((c,q)=>{const f=F[[...sound(c)].find(z=>F[z])]||F.a;const y=[0,0,0,0];
+    for(let i=0;i<N;i++){const t=i/N;ph+=(215+25*Math.sin(q*2.1)+30*Math.sin(t*3.14))/rate;const g=(ph%1)*2-1;let o=0;f.forEach((h,j)=>{const p=Math.exp(-3.14*120/rate),c1=2*p*Math.cos(6.283*h/rate),z=g*(1-p)+c1*y[j*2]-p*p*y[j*2+1];y[j*2+1]=y[j*2];y[j*2]=z;o+=z*(j?.7:1)});x[q*N+i]=o*Math.min(1,t*9,(1-t)*5)}});
+  let m=.01;for(const v of x)m=Math.max(m,Math.abs(v));return x.map(v=>v/m*.7)}
 async function voiceOn(){
   if(vox.on)return true;if(!ac)return false;
   try{
@@ -1689,7 +1658,7 @@ function unpack(d){const t=atob(d),o=new Float32Array(t.length*2),s={p:0,i:0};fo
 const loudness=x=>{let m=0;for(let i=0;i+800<=x.length;i+=800){let q=0;for(let j=0;j<800;j++)q+=x[i+j]*x[i+j];m=Math.max(m,Math.sqrt(q/800))}return m};
 /* 보낸 목소리에 번호(q)를 붙이고, 상대는 받은 번호와 결과를 자기 상태(vm.vk)로 알려 준다. 답이 없으면 한 번 더 보낸다 */
 let sentV=null;
-const VKSAY={ok:'상대가 내 목소리를 들었어요',mute:'상대가 게임 소리를 꺼 놨어요',fail:'상대 기기에서 소리가 막혔어요',none:'목소리가 상대에게 가지 못했어요'};
+const VKSAY={ok:'상대가 내 목소리를 들었어요',say:'기계 목소리로 들렸어요. 주문책에서 녹음해 주세요',mute:'상대가 게임 소리를 꺼 놨어요',fail:'상대 기기에서 소리가 막혔어요',none:'목소리가 상대에게 가지 못했어요'};
 function voiceAck(peer,vk){if(!sentV||!sentV.left.has(peer)||!Array.isArray(vk))return;const a=vk.find(a=>Array.isArray(a)&&a[0]===sentV.q);if(!a)return;sentV.left.delete(peer);sentV.r.push(String(a[1]));if(!sentV.left.size)voiceDone()}
 function voiceDone(){const r=[...sentV.r,...[...sentV.left].map(()=>'none')],n=r.filter(x=>x==='ok').length;sentV=null;vox.ack=r.join();
   mic(r.every(x=>x===r[0])&&(r.length===1||r[0]!=='ok')?VKSAY[r[0]]||VKSAY.none:`${r.length}명 중 ${n}명이 내 목소리를 들었어요`,2)}
@@ -1698,9 +1667,8 @@ function sendVoice(k){
   if(!room)return;if(!$('vxT').checked){mic('내 목소리 들려주기가 꺼져 있어요',2);return}const v=vs,rate=room.rate;
   const t0=Date.now();let calmAt=0;const go=()=>{if(!room||!pvp)return;let d='';
     if(v&&vs===v){const n=Date.now();if(v.lv>.015)calmAt=0;else calmAt||=n;if(n-t0<1300&&!(n-t0>=300&&calmAt&&n-calmAt>=220)){setTimeout(go,50);return}} // 말이 끝나기 전에 주문이 나가기도 해서 조용해질 때까지 기다렸다 자름
-    if(v&&vs===v){const x=SP[k].arc?lastWords(v,ac.sampleRate,75,450):lastWords(v,ac.sampleRate);v.cut=v.at;if(x&&x.length>ac.sampleRate*.35&&loudness(x)>.006)d=pack(x,ac.sampleRate,rate)}
-    vox.how=d?'live':clips[k]?'clip':'none';if(!d&&clips[k])d=rate===16000?clips[k]:pack(unpack(clips[k]),16000,rate);
-    if(!d){mic(LIVE?'목소리를 담지 못했어요. 조금 더 크게 외쳐 주세요':'녹음하지 않은 주문이라 내 목소리가 안 들렸어요',2.5);return}
+    if(v&&vs===v){const x=SP[k].arc?lastWords(v,ac.sampleRate,75,450):lastWords(v,ac.sampleRate);v.cut=v.at;if(x&&x.length>ac.sampleRate*.5&&loudness(x)>.02)d=pack(x,ac.sampleRate,rate)}
+    vox.how=d?'live':clips[k]?'clip':'say';if(!d&&clips[k])d=rate===16000?clips[k]:pack(unpack(clips[k]),16000,rate);
     const here=others().map(p=>p.peer),to=[...pvp.fs.keys()].filter(p=>here.includes(p));if(!to.length)return;
     vox.sent++;const v2={k,r:rate,d,q:1+Math.random()*1e9|0};sentV={q:v2.q,v:v2,t:Date.now(),n:0,left:new Set(to),r:[]};room.voice(v2,to)};go()}
 /* 말 빠르기는 그대로 두고 음만 높이려고, 미리 pitch배로 늘려 놓는다(비슷한 물결끼리 이어 붙이기) */
@@ -1731,11 +1699,13 @@ function dark(ctx,x,rate){
 async function gotVoice(v,peer){
   const f=pvp?.fs.get(peer);if(!f||!v||!KEYS.includes(v.k)||![8000,16000].includes(v.r)||typeof v.d!=='string'||v.d.length>(SP[v.k].arc?110000:48000))return;
   const q=v.q|0,tell=t=>{if(q)pub({vk:[...my.vk,[q,t]].slice(-8)})};if(q&&f.vq.includes(q))return;f.vq=[...f.vq,q].slice(-6); // 다시 온 같은 목소리는 또 틀지 않음
-  let x=null;const rate=v.r,deep=SP[v.k].arc;if(v.d.length>=40)try{x=unpack(v.d)}catch{}
-  vox.got++;if(x)vox.dur=x.length/rate;if(!x){tell('fail');return}if(muted){tell('mute');return}
-  let live=await awake()||await awake();if(!pvp)return;
-  const t=live?(deep?dark:funny)(ac,x,rate):await playFile(x,rate,deep);vox.via=live?'web':'file';if(!t){tell('fail');return}if(!pvp)return;
-  vox.played=(vox.played||0)+1;vox.echo=v.k;vox.until=Date.now()+t*1000+2200;f.say=Math.max(f.say,t+.4);f.talk=t;tell('ok')}
+  let x=null,rate=v.r;if(v.d.length>=40)try{x=unpack(v.d)}catch{}
+  vox.got++;if(x)vox.dur=x.length/rate;if(muted){tell('mute');return}
+  const live=await awake();if(!pvp)return;
+  if(!x||!live){const over=()=>{vox.until=Date.now()+1800}; // 녹음이 없거나 소리 장치가 막혔으면 읽어 주기 목소리로
+    if(speak(v.k,over)){vox.played=(vox.played||0)+1;vox.spoke=v.k;vox.echo=v.k;vox.until=Date.now()+5000;f.say=Math.max(f.say,1.8);f.talk=1.4;tell('say');return}
+    if(!live){tell('fail');return}x=babble(v.k);rate=16000}
+  const t=(SP[v.k].arc?dark:funny)(ac,x,rate);vox.played=(vox.played||0)+1;vox.echo=v.k;vox.until=Date.now()+t*1000+2200;f.say=Math.max(f.say,t+.4);f.talk=t;tell(v.d.length>=40?'ok':'say')}
 {const t=$('vxT');t.checked=store.get('vm-voice')!=='0'&&!!navigator.mediaDevices?.getUserMedia;t.onchange=()=>{store.set('vm-voice',t.checked?'1':'0');vxNote()}}
 
 /* ───────── 카메라 · 자이로 ───────── */
@@ -1811,7 +1781,7 @@ for(const k of KEYS)$('rc-'+k).onclick=()=>record(k);
 let vo=null;const syn=window.speechSynthesis;
 for(const k of KEYS){stIdle(k);
   if(!syn||!window.SpeechSynthesisUtterance)$('hr-'+k).hidden=true;
-  $('hr-'+k).onclick=()=>{stopTrain();syn.cancel();const u=vo=new SpeechSynthesisUtterance({elec:'즈으으크',light:'아아닥크',heal:'노어무즈푸트르',spawn:'드래곤 마트리그',fly:'스즈드에져어어',land:'스트베뻬츠',end:'디다 알트프카, 라이더 스카우스, 메셔로도. 엔카쿠!',age:'스카이 카악뭅, 스즈 다이쿠, 엔화이얼. 카엔르!'}[k]||SP[k].say);u.lang='ko-KR';u.rate=SP[k].arc?.65:.8;syn.speak(u)};
+  $('hr-'+k).onclick=()=>{stopTrain();syn.cancel();const u=vo=new SpeechSynthesisUtterance({elec:'즈으으크',light:'아아닥크',heal:'노어무즈푸트르',spawn:'드래곤 마트리그',fly:'스즈드에져어어',land:'스트베뻬츠',end:SAY.end,age:SAY.age}[k]||SP[k].say);u.lang='ko-KR';u.rate=SP[k].arc?.65:.8;syn.speak(u)};
   $('tr-'+k).onclick=async()=>{if(taping)return;if(train===k){stopTrain();return}stopTrain();if(!SR){$('st-'+k).textContent='이 브라우저는 음성인식이 안 돼요';return}
     train=k;$('tr-'+k).textContent='그만';$('tr-'+k).classList.add('on');$('st-'+k).textContent=k==='spawn'?'“마트리그”만 말해 보세요':'지금 말해 보세요';if(perms?.request)await allow(['speech'],'주문책 보기');if(train===k)listen()}}
 $('forget').onclick=()=>{stopTrain();learned={};saveL();clips={};store.set('vm-clips','{}');KEYS.forEach(stIdle)};
@@ -1836,7 +1806,7 @@ try{const a=sessionStorage.getItem('vm-ask');if(a){sessionStorage.removeItem('vm
 $('goAR').onclick=()=>begin(true);$('goN').onclick=()=>begin(false);$('goV').onclick=()=>{vxNote();$('lbE').textContent='';$('lbIn').hidden=false;$('lbOn').hidden=true;show('lobby')};
 
 /* ───────── 흐름 ───────── */
-function show(s){state=s;if(vr&&s!=='lobby')vrClose(false);if(s==='lobby')vxNote();if(!pvp||s==='home'||s==='lobby'||s==='wiz')widen(s==='home'||s==='wiz'?1:WIDE,0);props.visible=!!pvp;$('home').hidden=s!=='home';$('hud').hidden=s!=='play';$('over').hidden=s!=='over';$('pause').hidden=s!=='pause';$('book').hidden=s!=='book';$('opt').hidden=s!=='opt';$('lobby').hidden=s!=='lobby';$('wiz').hidden=s!=='wiz';if(s!=='wiz'&&doll){scene.remove(doll);dispose(doll);doll=null}$('marks').hidden=s!=='play'}
+function show(s){state=s;if(!pvp||s==='home'||s==='lobby'||s==='wiz')widen(s==='home'||s==='wiz'?1:WIDE,0);props.visible=!!pvp;$('home').hidden=s!=='home';$('hud').hidden=s!=='play';$('over').hidden=s!=='over';$('pause').hidden=s!=='pause';$('book').hidden=s!=='book';$('opt').hidden=s!=='opt';$('lobby').hidden=s!=='lobby';$('wiz').hidden=s!=='wiz';if(s!=='wiz'&&doll){scene.remove(doll);dispose(doll);doll=null}$('marks').hidden=s!=='play'}
 function clear(){doomClear();allies.slice().forEach(gone);fly=0;foes.slice().forEach(f=>kill(f,true));fx.forEach(e=>{if(e.obj){scene.remove(e.obj);dispose(e.obj)}});fx=[];$('marks').replaceChildren()}
 function start(){clear();if(job===2)warm();arena=MAPS[0];yaw0=0;world.visible=!ar;wand.visible=true;hp=maxHp();shield=score=wave=left=0;cds={};yaw=pitch=0;still();spawnT=0;ready=3;show('play');$('warn').textContent='';
   $('call').classList.remove('go')}
@@ -1854,7 +1824,7 @@ $('wzJ').innerHTML=$('jobS').innerHTML=jobCards();
 /* 지금 직업에 맞게 화면과 내 손에 든 것을 바꿈 */
 function dress(){document.querySelectorAll('[data-a]').forEach(e=>e.hidden=+e.dataset.a!==+(job===2));$('spells').classList.toggle('arc',job===2);gem.material.color.set(PAL[look[9]][1]);stick.visible=gem.visible=!job;halo.visible=ball0.visible=job===1;arcW.visible=job===2;if(job===2){dispose(arcW);arcW.clear();arcmage(arcW,look,['staff','ring']);arcW.userData.arc.rig.staff.position.set(0,0,0)}ball0.children[0].material.color.copy(gem.material.color);$('goWs').textContent=`지금은 ${JOB[job].n}. 세 가지 중에서 골라요`;
   document.querySelectorAll('.jobs button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.j===job))}
-function setJob(j){if(j===job||!JOB[j])return;job=j;look=looks[j];store.set('vm-job',String(j));dress();vxNote();if(state==='wiz'){wizUI();redoll(true)}
+function setJob(j){if(j===job||!JOB[j])return;job=j;look=looks[j];store.set('vm-job',String(j));dress();if(state==='wiz'){wizUI();redoll(true)}
   if(my&&state==='lobby'){pub({jb:job,lk:look,hp:maxHp(),rdy:0});lobby()}}
 for(const id of['wzJ','jobS'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;audio();sfx('pop');setJob(+b.dataset.j)};
 const wizTab=t=>{$('wzT').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===t));$('wzJ').hidden=t===1;$('wzK').hidden=t===0;$('wzP').scrollTop=0};
@@ -2061,7 +2031,6 @@ const lbErr=t=>{$('lbE').textContent=t};
 async function enter(make){
   if(busy)return;const wantAR=$('mdA').checked,want6=$('code').value.trim();lbErr('');
   if(!make&&!/^\d{6}$/.test(want6)){lbErr('방 번호 6자리를 숫자로 적어 주세요.');return}
-  if(!LIVE&&!vrSkip&&$('vxT').checked&&noClip().length){vrOpen(()=>enter(make));return} // 목소리부터 녹음하고 들어감
   busy=true;audio();let ok=false;
   try{
     let mo=null;if(wantAR&&typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)mo=DeviceOrientationEvent.requestPermission().catch(()=>null);
@@ -2269,9 +2238,9 @@ function marks(){const W=innerWidth,H=innerHeight;for(const a of allPets()){cons
   if(inside)f.m.style.transform=`translate(${clamp(p.x,62,W-62)}px,${Math.max(p.y,!phone.matches?150:W>H?100:200)}px)`,f.m.style.zIndex=100-f.r*8|0;
   else{const l=tmp.copy(f.g.position).applyQuaternion(cam.quaternion.clone().invert()),a=Math.abs(l.x)<Math.abs(l.y)&&l.z<0?Math.atan2(-l.y,l.x):l.x<0?Math.PI:0;
     const x=clamp(W/2+Math.cos(a)*W,28,W-28),y=clamp(H/2+Math.sin(a)*H,phone.matches?W>H?80:200:170,H-(phone.matches?W>H?170:230:230));f.m.style.transform=`translate(${x}px,${y}px)`;f.edge.style.transform=`rotate(${a}rad)`}}}
-window.__g={get cine(){return cine&&+cine.t.toFixed(2)},get ages(){return ages.map(D=>[+D.t.toFixed(2),D.T])},get ices(){return COC.map(c=>[c.o.k||c.o.name,c.o.pvp?1:+(c.o.ice||0).toFixed(1)])},hit(i,k){if(foes[i])hurt(foes[i],k)},get myIce(){return pvp?+pvp.ice.toFixed(2):0},get dooms(){return dooms.map(D=>[+D.t.toFixed(2),D.T,D.x,D.z])},doomAt(t){if(dooms[0])dooms[0].t=t},get arcP(){return arc.p},bgm,get ctx(){return ac},petOf,get VER(){return VER},MAPS,wallGap,lavaGap,spotOf,HOMING,ball(){return fx.length},get soar(){return +soar.toFixed(2)},get fly2(){return Math.hypot(vel.x,vel.z)},refresh,get ears(){return rec},cast,get v(){const e=new T.Euler().setFromQuaternion(cam.quaternion,'YXZ');return{yaw:+(e.y/rad).toFixed(1),pitch:+(e.x/rad).toFixed(1),roll:+(e.z/rad).toFixed(1),fov:+cam.fov.toFixed(1)}},get s(){return{state,ar,gyro,hp,score,wave,foes:foes.map(f=>[f.k,+f.r.toFixed(1),+f.a.toFixed(2),f.hp|0]),fx:fx.length,want}},skip(w){clear();wave=w-1;left=0;ready=0;nextWave()},heal(){hp=maxHp()},get job(){return job},setJob,get foeJ(){return pvp?[...pvp.fs.values()].map(f=>[f.name,f.jb,f.hp,f.max]):[]},look(a){yaw=-a},face(i){const f=[...pvp.fs.values()].find(f=>f.name===i);yaw=Math.atan2(-(f.x-at.x),-(f.z-at.z));pitch=0},put(x,z){at.x=x;at.z=z},turnTo(x,z){yaw=Math.atan2(-(x-at.x),-(z-at.z));pitch=0},hurt(n){hp-=n},get al(){return allies.map(a=>[a.k,a.m.textContent,Math.round(a.hp),+a.x.toFixed(1),+a.z.toFixed(1),+a.t.toFixed(1)])},get foePets(){return pvp?[...pvp.fs.values()].flatMap(f=>[...f.pets.values()].map(a=>[a.k,a.m.textContent,a.hp,+a.x.toFixed(1),+a.z.toFixed(1)])):[]},cd0(){cds={};castAt=-1e3},tilt(p){pitch=p},look2(y){yaw=y;pitch=0},age(t){allies.forEach(a=>a.t=t)},hurtPet(i,d){hurtPet(allies[i],d)},pose(x,z,ry,go=0,hop){const a=allies.at(-1);Object.assign(a,{x,z,t:15,cd:99});for(const[k,v]of Object.entries({ry,mv:go,...(hop===undefined?{}:{hop})}))Object.defineProperty(a,k,{get:()=>v,set(){},configurable:true})},get fly(){return fly},get pv(){if(!pvp)return pvp;const a=[...pvp.fs.values()];return{name:a[0].name,ohp:a[0].hp,end:pvp.end,froz:pvp.froz>0,rd:my.rd,out:pvp.out,fs:a.map(f=>[f.name,f.hp,f.out?1:0,+f.x.toFixed(1),+f.z.toFixed(1),+f.yaw.toFixed(2)])}},rush(){ready=.01},get at(){return[+at.x.toFixed(2),+at.z.toFixed(2)]},get fp(){return foes.map(f=>[+f.g.position.x.toFixed(2),+f.g.position.z.toFixed(2)])},got,setLook,get look(){return look},vox,pack,unpack,funny,stretch,VOICE,LIVE,get clips(){return Object.keys(clips)}};
+window.__g={get cine(){return cine&&+cine.t.toFixed(2)},get ages(){return ages.map(D=>[+D.t.toFixed(2),D.T])},get ices(){return COC.map(c=>[c.o.k||c.o.name,c.o.pvp?1:+(c.o.ice||0).toFixed(1)])},hit(i,k){if(foes[i])hurt(foes[i],k)},get myIce(){return pvp?+pvp.ice.toFixed(2):0},get dooms(){return dooms.map(D=>[+D.t.toFixed(2),D.T,D.x,D.z])},doomAt(t){if(dooms[0])dooms[0].t=t},get arcP(){return arc.p},bgm,get ctx(){return ac},petOf,get VER(){return VER},MAPS,wallGap,lavaGap,spotOf,HOMING,ball(){return fx.length},get soar(){return +soar.toFixed(2)},get fly2(){return Math.hypot(vel.x,vel.z)},refresh,get ears(){return rec},cast,get v(){const e=new T.Euler().setFromQuaternion(cam.quaternion,'YXZ');return{yaw:+(e.y/rad).toFixed(1),pitch:+(e.x/rad).toFixed(1),roll:+(e.z/rad).toFixed(1),fov:+cam.fov.toFixed(1)}},get s(){return{state,ar,gyro,hp,score,wave,foes:foes.map(f=>[f.k,+f.r.toFixed(1),+f.a.toFixed(2),f.hp|0]),fx:fx.length,want}},skip(w){clear();wave=w-1;left=0;ready=0;nextWave()},heal(){hp=maxHp()},get job(){return job},setJob,get foeJ(){return pvp?[...pvp.fs.values()].map(f=>[f.name,f.jb,f.hp,f.max]):[]},look(a){yaw=-a},face(i){const f=[...pvp.fs.values()].find(f=>f.name===i);yaw=Math.atan2(-(f.x-at.x),-(f.z-at.z));pitch=0},put(x,z){at.x=x;at.z=z},turnTo(x,z){yaw=Math.atan2(-(x-at.x),-(z-at.z));pitch=0},hurt(n){hp-=n},get al(){return allies.map(a=>[a.k,a.m.textContent,Math.round(a.hp),+a.x.toFixed(1),+a.z.toFixed(1),+a.t.toFixed(1)])},get foePets(){return pvp?[...pvp.fs.values()].flatMap(f=>[...f.pets.values()].map(a=>[a.k,a.m.textContent,a.hp,+a.x.toFixed(1),+a.z.toFixed(1)])):[]},cd0(){cds={};castAt=-1e3},tilt(p){pitch=p},look2(y){yaw=y;pitch=0},age(t){allies.forEach(a=>a.t=t)},hurtPet(i,d){hurtPet(allies[i],d)},pose(x,z,ry,go=0,hop){const a=allies.at(-1);Object.assign(a,{x,z,t:15,cd:99});for(const[k,v]of Object.entries({ry,mv:go,...(hop===undefined?{}:{hop})}))Object.defineProperty(a,k,{get:()=>v,set(){},configurable:true})},get fly(){return fly},get pv(){if(!pvp)return pvp;const a=[...pvp.fs.values()];return{name:a[0].name,ohp:a[0].hp,end:pvp.end,froz:pvp.froz>0,rd:my.rd,out:pvp.out,fs:a.map(f=>[f.name,f.hp,f.out?1:0,+f.x.toFixed(1),+f.z.toFixed(1),+f.yaw.toFixed(2)])}},rush(){ready=.01},get at(){return[+at.x.toFixed(2),+at.z.toFixed(2)]},get fp(){return foes.map(f=>[+f.g.position.x.toFixed(2),+f.g.position.z.toFixed(2)])},got,setLook,get look(){return look},vox,pack,unpack,funny,stretch,VOICE,babble,LIVE,get clips(){return Object.keys(clips)}};
 /* 어떤 버전인지 보여 주고, 공개 웹페이지에서는 기기에 남은 예전 화면이면 새로 받게 한다 */
-const VER='12월 27일-8',PUB='wolfmaster957.github.io/ar';
+const VER='12월 27일-9',PUB='wolfmaster957.github.io/ar';
 $('ver').textContent=`버전 ${VER} · `+(onClaude()?'Claude에서 연 화면':'로그인 없이 친구들과 PvP를 할 수 있어요');
 if(onClaude()){$('pubN').hidden=false;$('pubN').textContent=`로그인 없이 친구와 하려면 두 사람 모두 이 주소로 들어가세요: ${PUB}`}
 else if(location.protocol==='https:'){const check=()=>fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(q=>q.ok?q.text():'').then(t=>{const v=t.match(/const VER='([^']+)'/)?.[1];if(!v||v===VER)return;
